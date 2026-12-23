@@ -149,7 +149,7 @@ Validate the parsed response server-side before storing or displaying it:
 - Reject output that contains diagnostic claims, fabricated certainty, unsupported personal history, or claims that the assessment is scientifically validated.
 - If validation fails, retry once with a repair instruction; if it still fails, mark generation failed and allow a safe retry without charging the customer again.
 
-Use a runtime schema validator (for example, Zod) rather than TypeScript types alone. TypeScript types do not validate model output at runtime.
+Use runtime validation rather than TypeScript types alone. The current generator uses Groq strict JSON Schema output plus application-level checks for exact array counts, unique playbook areas, non-empty strings and length bounds. TypeScript types do not validate model output at runtime.
 
 ## 5. Generation rules and quality bar
 

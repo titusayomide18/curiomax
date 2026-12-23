@@ -47,6 +47,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] Protected routes fail closed if the rate-limit service is unavailable or a trusted production client IP cannot be identified.
 - [x] Payment callback verification and failed/cancelled state updates are bound to the owning anonymous session.
 - [x] Added streamed request-body byte limits for checkout, answer updates and signed Flutterwave webhooks.
+- [x] Report-generation rate-limit responses now surface a retry action in the customer UI; the per-session window allows recovery attempts without making Groq generation unbounded.
 - [x] Kept Flutterwave webhooks exempt from IP limits so provider retries are not blocked; signature verification and provider-side transaction verification remain mandatory.
 - [x] Added opportunistic cleanup of rate-limit state older than 48 hours.
 - [x] Applied the Supabase migration and verified the atomic counter allows requests up to the configured threshold, rejects the next request and returns a retry interval.
@@ -59,6 +60,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - `09fd055`, `2a8f3ee`, `c262338` — protect report, webhook and callback routes.
 - `54e79a3` — add rate-limit table and atomic RPC to schema source.
 - `47cdef1`, `4e057f9`, `d22aa09` — validate client IP headers and bind payment callback updates to session ownership.
+- `6afd5ff`, `15c0e52` — preserve report retry headroom and surface rate-limit errors in the UI.
 - `21684c9`, `280e150`, `3005bfe` — document architecture and handoff updates.
 
 **Next after Milestone 3F verification**

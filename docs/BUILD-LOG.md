@@ -3,7 +3,14 @@
 This is the durable project handoff. Update it at the end of every coding session so work can continue in a fresh chat or with another coding assistant.
 
 ## Current milestone
-**Milestone 3B — Anonymous sessions and answer persistence: IMPLEMENTED; local verification pending**
+**Milestone 3B — Anonymous sessions and answer persistence: IMPLEMENTED; core local save/restore test passed**
+
+- [x] Fixed Supabase REST response handling so successful empty `return=minimal` responses are not incorrectly parsed as JSON.
+- [x] User verified that answer persistence succeeds (`PUT 200`) and saved answers can be retrieved after refresh (`GET 200`).
+- [x] Improved the intro state to wait for session restoration and show “Continue your experience” when saved progress exists.
+- [ ] User to pull latest changes and verify the returning-user button and resume flow.
+- [ ] Run final lint, typecheck, production build and end-to-end tests for session isolation, expiry, answer validation and unauthorized access.
+- [ ] Configure production Vercel environment variables before deployment.
 
 - [x] Inspected the current repository and the latest assessment/product contracts.
 - [x] Created dedicated `curioMax` Supabase project in `titusayomide18's Org` on the Free plan (London / `eu-west-2`); paused `locallobby` with user approval to free the project slot.

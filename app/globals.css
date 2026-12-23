@@ -148,3 +148,107 @@
   .paid-report-explore details { padding: .8rem; }
 }
 
+
+
+/* Branded destructive-action confirmation */
+.delete-dialog-backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(5, 4, 9, .78);
+  backdrop-filter: blur(12px);
+  animation: delete-backdrop-in .18s ease-out;
+}
+.delete-dialog {
+  width: min(100%, 430px);
+  padding: clamp(24px, 5vw, 34px);
+  border: 1px solid rgba(190, 170, 255, .22);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(180,154,255,.13), transparent 58%),
+    #15121c;
+  box-shadow: 0 28px 100px rgba(0,0,0,.55);
+  text-align: center;
+  animation: delete-dialog-in .2s ease-out;
+}
+.delete-dialog-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 17px;
+  border: 1px solid rgba(240, 164, 177, .24);
+  border-radius: 16px;
+  background: rgba(190, 92, 112, .12);
+  color: #f0a4b1;
+  font-size: 22px;
+  font-weight: 650;
+}
+.delete-dialog-eyebrow {
+  color: #c7b2f0;
+  font-size: 9px;
+  letter-spacing: .16em;
+}
+.delete-dialog h2 {
+  margin: 10px 0;
+  color: #f5f0fa;
+  font-size: clamp(23px, 5vw, 28px);
+  letter-spacing: -.055em;
+}
+.delete-dialog > p {
+  margin: 0;
+  color: #b5adbf;
+  font-size: 12px;
+  line-height: 1.75;
+}
+.delete-dialog > .delete-dialog-footnote {
+  margin-top: 13px;
+  color: #827b8d;
+  font-size: 10px;
+}
+.delete-dialog-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 25px;
+}
+.delete-dialog-actions button {
+  min-height: 44px;
+  border-radius: 999px;
+  padding: 10px 13px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform .18s, background .18s, border-color .18s, opacity .18s;
+}
+.delete-dialog-actions button:hover:not(:disabled) { transform: translateY(-1px); }
+.delete-dialog-actions button:focus-visible {
+  outline: 2px solid #cbb8ff;
+  outline-offset: 3px;
+}
+.delete-dialog-actions button:disabled { opacity: .5; cursor: wait; }
+.delete-dialog-cancel {
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.045);
+  color: #e5deed;
+}
+.delete-dialog-cancel:hover:not(:disabled) { background: rgba(255,255,255,.09); }
+.delete-dialog-confirm {
+  border: 1px solid rgba(229, 137, 155, .35);
+  background: linear-gradient(135deg, #b95e75, #93445f);
+  color: #fff8fa;
+  box-shadow: 0 7px 24px rgba(185,94,117,.16);
+}
+.delete-dialog-confirm:hover:not(:disabled) { background: linear-gradient(135deg, #c66b82, #a24b68); }
+@keyframes delete-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes delete-dialog-in { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media(max-width:420px) {
+  .delete-dialog-actions { grid-template-columns: 1fr; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .delete-dialog-backdrop, .delete-dialog { animation: none; }
+}

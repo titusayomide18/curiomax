@@ -69,15 +69,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - `6afd5ff`, `15c0e52` — preserve report retry headroom and surface rate-limit errors in the UI.
 - `675921b`, `6756550`, `9482712`, `d3dee42` — update limits, architecture and handoff documentation.
 
-**Next after Milestone 3F verification**
-
-1. Review payment lifecycle edge cases and close any duplicate-charge/late-webhook gaps before launch.
-2. Review remaining callback/payment edge cases and logging.
-3. Decide retention/deletion, production price/currency, refund and support terms.
-4. Reconcile catalogue status and customer-facing availability copy.
-5. Design the share-card and WhatsApp Status flow: spoiler-safe headline/keywords, branded image, optional share link, and clear privacy controls. This is planned, not implemented yet.
-6. Configure Vercel production environment and Flutterwave webhook; run sandbox deployment smoke tests.
-7. Complete mobile/desktop QA and a final purchase-to-report walkthrough.
+**Historical next-step list:** superseded by the completed Milestones 3G–3J and the current launch-readiness checklist in docs/LAUNCH-READINESS.md.
 
 
 
@@ -89,7 +81,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] Triggered report generation from the original browser session and confirmed HTTP 200.
 - [x] Re-read the report endpoint from that session and confirmed HTTP 200.
 - [x] Updated `supabase/schema.sql` and added a reproducible migration plus a manual SQL regression script that checks entitlement creation and idempotency.
-- [ ] Pull the repository changes and run the existing local typecheck, lint and production build. SQL-only changes do not alter the TypeScript application, but the normal checks remain part of the release gate.
+- [x] User pulled the repository changes and confirmed typecheck, lint and production build passed.
 
 **Regression-test scope:** `supabase/tests/ensure_paid_report_entitlement.sql` creates isolated fixture rows inside a transaction, calls the entitlement RPC twice for the same verified payment, asserts both calls return the same entitlement and asserts exactly one entitlement exists. It rolls back all fixture data. Run against a non-production project or during a controlled maintenance window.
 
@@ -105,7 +97,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] Checkout failure logging contains no payment-attempt identifier or provider response body.
 - [x] Signed non-success webhook events are acknowledged without entering the paid-entitlement path.
 - [x] Implementation commits: `06c24d2`, `81279fa`, `c0b9539`, `dc9bb87`, `0495553`, `59dbb8f`, `dfdde46`, `3060e34`, `6e8270c`; documentation commits: `43b31c6`, `80c8180`, `5f27c83`, `759c439`.
-- [ ] User to pull latest changes and run typecheck, lint and production build.
+- [x] User pulled the changes and confirmed typecheck, lint and production build passed.
 - [ ] After local checks, run a focused sandbox regression: existing paid session cannot start checkout; normal fresh sandbox checkout still works; a failed/cancelled checkout link is disabled before replacement; unresolved checkout remains blocked.
 - [ ] Do not create extra paid transactions solely to test duplicate-payment scenarios.
 
@@ -141,5 +133,18 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - On browsers that support file sharing, the share action attaches the PNG to the native share sheet with a short curiosity-led message and the public experience URL.
 - On browsers without file sharing, it shares the link where possible; on browsers without the Web Share API, it copies the link and downloads the card.
 - No answer data or session identifier is placed in the share URL or image.
-- [ ] Pull the implementation and run typecheck, lint and production build.
-- [ ] Browser-test image rendering, PNG download, mobile share sheet and desktop fallback.
+- [x] User confirmed implementation checks and browser testing are complete, including the share experience.
+
+
+## Milestone 3K — Launch-readiness audit (DOCUMENTED; BUSINESS/PRODUCTION GATES OPEN)
+
+- [x] Reviewed the repository environment template, catalogue, homepage, metadata, privacy page, checkout initiation and Flutterwave verification path.
+- [x] Corrected README stack descriptions that still called implemented Supabase, Groq and Flutterwave integrations planned.
+- [x] Added docs/LAUNCH-READINESS.md to distinguish engineering work from commercial/legal/production decisions.
+- [x] Confirmed the NGN 300 catalogue amount remains a sandbox placeholder; it must not be treated as an approved launch price.
+- [x] Identified missing customer-facing operator/support contact and unapproved refund/cancellation terms as live-payment blockers.
+- [ ] Owner to decide launch price, supported markets/currencies, operator identity/contact and refund policy.
+- [ ] Configure and verify Vercel production environment and Flutterwave production webhook only after those decisions are approved.
+- [ ] Complete final production-domain metadata, mobile/desktop QA and controlled live-payment smoke test.
+
+**Release rule:** do not enable live payments or publicly promote checkout until all P0 items in docs/LAUNCH-READINESS.md are resolved.

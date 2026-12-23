@@ -1,5 +1,5 @@
--- curioMax — Milestone 3B schema draft
--- Reviewable source SQL only. Not yet applied to a Supabase project.
+-- curioMax — current database schema
+-- Applied to the dedicated curioMax Supabase project.
 -- Application access is server-only through the Supabase service role.
 -- Never expose SUPABASE_SERVICE_ROLE_KEY to the browser.
 
@@ -64,3 +64,68 @@ grant select, insert, update, delete
 
 -- No policies are created for anon/authenticated: those roles have no table
 -- privileges. Trusted server operations use service_role, which bypasses RLS.
+
+
+-- Paid-report lifecycle foundation. Payment amounts/currencies are snapshots
+-- fixed at checkout creation; never trust browser-supplied amounts or status.
+create table if not exists public.payment_attempts (
+  id uuid primary key default gen_random_uuid(),
+  session_id uuid not null
+    references public.experience_sessions (id) on delete cascade,
+  product_slug text not null,
+  provider text not null default 'flutterwave'
+    check (provider = 'flutterwave'),
+  provider_reference text not null unique,
+  provider_transaction_id text unique,
+  amount numeric(12, 2) not null check (amount > 0),
+  currency text not null check (currency ~ '^[A-Z]{3}$'),
+  status text not null default 'pending'
+    check (status in ('pending', 'paid', 'failed', 'cancelled', 'expired')),
+  verified_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint payment_attempts_paid_verification_consistency
+    check ((status = 'paid' and verified_at is not null and provider_transaction_id is not null)
+        or (status <> 'paid' and verified_at is null))
+);
+
+create index if not exists payment_attempts_session_created_idx
+  on public.payment_attempts (session_id, created_at desc);
+
+create table if not exists public.paid_reports (
+  id uuid primary key default gen_random_uuid(),
+  session_id uuid not null unique
+    references public.experience_sessions (id) on delete cascade,
+  payment_attempt_id uuid not null unique
+    references public.payment_attempts (id) on delete restrict,
+  product_slug text not null,
+  schema_version text not null default '1.0',
+  status text not null default 'pending'
+    check (status in ('pending', 'generating', 'completed', 'failed')),
+  content jsonb,
+  generation_attempts integer not null default 0
+    check (generation_attempts >= 0),
+  last_error_code text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  completed_at timestamptz,
+  constraint paid_reports_content_object
+    check (content is null or jsonb_typeof(content) = 'object'),
+  constraint paid_reports_completion_consistency
+    check ((status = 'completed' and content is not null and completed_at is not null)
+        or (status <> 'completed' and completed_at is null))
+);
+
+create index if not exists paid_reports_status_updated_idx
+  on public.paid_reports (status, updated_at);
+
+alter table public.payment_attempts enable row level security;
+alter table public.paid_reports enable row level security;
+
+revoke all on table public.payment_attempts from anon, authenticated;
+revoke all on table public.paid_reports from anon, authenticated;
+
+grant select, insert, update, delete
+  on table public.payment_attempts to service_role;
+grant select, insert, update, delete
+  on table public.paid_reports to service_role;

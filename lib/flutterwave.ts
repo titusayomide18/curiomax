@@ -10,6 +10,13 @@ import { experiences } from "@/products/catalog";
 const PRODUCT_SLUG = "the-unfiltered-you";
 const FLUTTERWAVE_API = "https://api.flutterwave.com/v3";
 
+export class CheckoutConflictError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "CheckoutConflictError";
+  }
+}
+
 type PaymentAttempt = {
   id: string;
   session_id: string;
@@ -92,14 +99,14 @@ export async function startFlutterwaveCheckout(email: string) {
 
   const paidReport = await readPaidReport(session.id);
   if (paidReport) {
-    throw new Error("This report has already been unlocked for this session.");
+    throw new CheckoutConflictError("Your report is already unlocked. Refresh the page to view it.");
   }
 
   const paidAttempts = await db<PaymentAttempt[]>(
     `payment_attempts?session_id=eq.${session.id}&product_slug=eq.${PRODUCT_SLUG}&status=eq.paid&select=id&limit=1`
   );
   if (paidAttempts.length) {
-    throw new Error("A verified payment already exists for this session. Please refresh your report.");
+    throw new CheckoutConflictError("A payment is already confirmed for this session. Refresh the page to view your report.");
   }
 
   const existing = await db<PaymentAttempt[]>(
@@ -118,10 +125,10 @@ export async function startFlutterwaveCheckout(email: string) {
         session.id
       );
       if (reconciliation.status === "verified") {
-        throw new Error("Your payment is already confirmed. Refresh your report.");
+        throw new CheckoutConflictError("Your payment is already confirmed. Refresh the page to view your report.");
       }
       if (reconciliation.status === "pending") {
-        throw new Error("Your checkout is still being confirmed. Please wait and try again shortly.");
+        throw new CheckoutConflictError("Your checkout is still being confirmed. Please wait and try again shortly.");
       }
       // Explicit provider failure/cancellation has been confirmed and the
       // attempt is now closed. A fresh attempt may be created below.
@@ -131,7 +138,7 @@ export async function startFlutterwaveCheckout(email: string) {
       ).catch(() => [existing[0]]);
       if (remaining.length) {
         if (error instanceof Error && error.message.includes("already confirmed")) throw error;
-        throw new Error("Your previous checkout is still being confirmed. Please wait before trying again.");
+        throw new CheckoutConflictError("Your previous checkout is still being confirmed. Please wait before trying again.");
       }
     }
   }

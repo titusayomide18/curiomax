@@ -1,0 +1,247 @@
+import "server-only";
+
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import {
+  getExperienceSession,
+  readExperienceResponse
+} from "@/lib/experience-session";
+import { experiences } from "@/products/catalog";
+
+const PRODUCT_SLUG = "the-unfiltered-you";
+const FLUTTERWAVE_API = "https://api.flutterwave.com/v3";
+
+type PaymentAttempt = {
+  id: string;
+  session_id: string;
+  product_slug: string;
+  provider_reference: string;
+  provider_transaction_id: string | null;
+  amount: string | number;
+  currency: string;
+  status: "pending" | "paid" | "failed" | "cancelled" | "expired";
+  checkout_url: string | null;
+  customer_email: string | null;
+};
+
+type ReportRow = {
+  id: string;
+  status: "pending" | "generating" | "completed" | "failed";
+  content: unknown;
+  payment_attempt_id: string;
+};
+
+function config() {
+  const secret = process.env.FLW_SECRET_KEY;
+  const webhookHash = process.env.FLW_SECRET_HASH;
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
+  if (!secret || !webhookHash || !appUrl) throw new Error("Flutterwave is not configured.");
+  return { secret, webhookHash, appUrl };
+}
+
+async function db<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("Database is not configured.");
+  const response = await fetch(`${url.replace(/\/$/, "")}/rest/v1/${path}`, {
+    ...init,
+    cache: "no-store",
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      ...init.headers
+    }
+  });
+  const body = await response.text();
+  if (!response.ok) {
+    console.error("Payment database request failed", response.status, body.slice(0, 300));
+    throw new Error("Payment storage is temporarily unavailable.");
+  }
+  return body ? JSON.parse(body) as T : undefined as T;
+}
+
+async function flutterwave<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const { secret } = config();
+  const response = await fetch(`${FLUTTERWAVE_API}${path}`, {
+    ...init,
+    cache: "no-store",
+    headers: {
+      Authorization: `Bearer ${secret}`,
+      "Content-Type": "application/json",
+      ...init.headers
+    },
+    signal: AbortSignal.timeout(25_000)
+  });
+  const payload = await response.json() as { status?: string; message?: string; data?: T };
+  if (!response.ok || payload.status !== "success" || payload.data === undefined) {
+    console.error("Flutterwave API request failed", response.status, payload.message ?? "unknown error");
+    throw new Error("The payment provider is temporarily unavailable. Please try again.");
+  }
+  return payload.data;
+}
+
+export async function startFlutterwaveCheckout(email: string) {
+  const session = await getExperienceSession(PRODUCT_SLUG);
+  if (!session) throw new Error("Your assessment session has expired. Please restart the experience.");
+  const saved = await readExperienceResponse(session.id);
+  if (!saved?.is_complete || !saved.answers) throw new Error("Complete the assessment before checkout.");
+
+  const product = experiences.find((item) => item.slug === PRODUCT_SLUG);
+  if (!product) throw new Error("This experience is unavailable.");
+  const { appUrl } = config();
+
+  const existing = await db<PaymentAttempt[]>(
+    `payment_attempts?session_id=eq.${session.id}&product_slug=eq.${PRODUCT_SLUG}&status=eq.pending&select=*&order=created_at.desc&limit=1`
+  );
+  if (existing[0]?.checkout_url) {
+    return { checkoutUrl: existing[0].checkout_url, reference: existing[0].provider_reference };
+  }
+
+  const reference = `cmx_${randomUUID().replace(/-/g, "")}`;
+  const attempts = await db<PaymentAttempt[]>("payment_attempts", {
+    method: "POST",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify({
+      session_id: session.id,
+      product_slug: PRODUCT_SLUG,
+      provider: "flutterwave",
+      provider_reference: reference,
+      amount: product.price,
+      currency: product.currency,
+      status: "pending",
+      customer_email: email
+    })
+  });
+  const attempt = attempts[0];
+  if (!attempt) throw new Error("Unable to create a payment attempt.");
+
+  try {
+    const checkout = await flutterwave<{ link: string }>("/payments", {
+      method: "POST",
+      body: JSON.stringify({
+        tx_ref: reference,
+        amount: product.price,
+        currency: product.currency,
+        redirect_url: `${appUrl}/api/experiences/the-unfiltered-you/payment/callback`,
+        customer: { email },
+        customizations: {
+          title: "curioMax — The Unfiltered You",
+          description: "Your personalised self-reflection report"
+        },
+        meta: { product_slug: PRODUCT_SLUG, payment_attempt_id: attempt.id }
+      })
+    });
+    await db("payment_attempts?id=eq." + attempt.id, {
+      method: "PATCH",
+      body: JSON.stringify({ checkout_url: checkout.link, updated_at: new Date().toISOString() })
+    });
+    return { checkoutUrl: checkout.link, reference };
+  } catch (error) {
+    await db("payment_attempts?id=eq." + attempt.id, {
+      method: "PATCH",
+      body: JSON.stringify({ status: "failed", updated_at: new Date().toISOString() })
+    }).catch(() => undefined);
+    throw error;
+  }
+}
+
+export function verifyFlutterwaveWebhookHash(received: string | null) {
+  const { webhookHash } = config();
+  if (!received) return false;
+  const a = Buffer.from(received);
+  const b = Buffer.from(webhookHash);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+export async function verifyAndRecordFlutterwavePayment(reference: string, transactionId: string) {
+  const rows = await db<PaymentAttempt[]>(
+    `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&select=*&limit=1`
+  );
+  const attempt = rows[0];
+  if (!attempt) throw new Error("Payment reference not found.");
+  if (attempt.status === "paid") return attempt;
+
+  const transaction = await flutterwave<{
+    id: number;
+    tx_ref: string;
+    status: string;
+    amount: number;
+    currency: string;
+  }>(`/transactions/${encodeURIComponent(transactionId)}/verify`);
+
+  if (
+    transaction.tx_ref !== attempt.provider_reference ||
+    transaction.status !== "successful" ||
+    transaction.currency !== attempt.currency ||
+    Number(transaction.amount) < Number(attempt.amount)
+  ) {
+    throw new Error("The payment could not be verified.");
+  }
+
+  const updated = await db<PaymentAttempt[]>(
+    `payment_attempts?id=eq.${attempt.id}&status=eq.pending`,
+    {
+      method: "PATCH",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({
+        status: "paid",
+        provider_transaction_id: String(transaction.id),
+        verified_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      })
+    }
+  );
+  if (updated[0]) {
+    await db("paid_reports?on_conflict=session_id", {
+      method: "POST",
+      headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+      body: JSON.stringify({
+        session_id: attempt.session_id,
+        payment_attempt_id: attempt.id,
+        product_slug: PRODUCT_SLUG,
+        status: "pending"
+      })
+    });
+  }
+  return updated[0] ?? attempt;
+}
+
+export async function readPaidReport(sessionId: string) {
+  const rows = await db<ReportRow[]>(
+    `paid_reports?session_id=eq.${sessionId}&select=id,status,content,payment_attempt_id&limit=1`
+  );
+  return rows[0] ?? null;
+}
+
+export async function claimReportGeneration(reportId: string) {
+  const rows = await db<ReportRow[]>(
+    `paid_reports?id=eq.${reportId}&status=in.(pending,failed)&select=id,status,payment_attempt_id`,
+    {
+      method: "PATCH",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ status: "generating", generation_attempts: 1, updated_at: new Date().toISOString(), last_error_code: null })
+    }
+  );
+  return rows[0] ?? null;
+}
+
+export async function finishPaidReport(reportId: string, content: unknown) {
+  await db(`paid_reports?id=eq.${reportId}&status=eq.generating`, {
+    method: "PATCH",
+    body: JSON.stringify({ status: "completed", content, completed_at: new Date().toISOString(), updated_at: new Date().toISOString(), last_error_code: null })
+  });
+}
+
+export async function failPaidReport(reportId: string) {
+  await db(`paid_reports?id=eq.${reportId}&status=eq.generating`, {
+    method: "PATCH",
+    body: JSON.stringify({ status: "failed", last_error_code: "generation_failed", updated_at: new Date().toISOString() })
+  });
+}
+
+export async function getPaidReportAnswers(sessionId: string) {
+  const rows = await db<Array<{ answers: Record<string, number>; is_complete: boolean }>>(
+    `experience_responses?session_id=eq.${sessionId}&select=answers,is_complete&limit=1`
+  );
+  return rows[0] ?? null;
+}

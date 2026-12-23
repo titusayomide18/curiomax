@@ -186,7 +186,8 @@ export default function UnfilteredYou() {
               {checkingSession ? "Checking your progress..." : saving ? "Starting..." : hasSavedProgress ? "Continue your experience" : "Start the experience"} <ArrowRight size={16} />
             </button>
             {error && <p role="status" className="privacy-note">{error}</p>}
-            <div className="privacy-note">No account needed. Your anonymous session lasts up to 24 hours. Incomplete data is deleted 7 days after expiry; paid assessment data and reports are deleted after 30 days. You can request deletion at any time. See our privacy policy.</div>
+            <div className="privacy-note">No account needed. Your anonymous session lasts up to 24 hours. Incomplete data is deleted 7 days after expiry; paid assessment data and reports are deleted after 30 days. You can request deletion at any time. <Link href="/privacy">Read our privacy policy</Link>.</div>
+            <button className="assessment-back" type="button" onClick={deleteMyData} disabled={deleting || saving}>{deleting ? "Deleting..." : "Delete my data"}</button>
           </section>
         )}
 

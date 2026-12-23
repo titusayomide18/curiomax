@@ -19,7 +19,7 @@ export class CheckoutConflictError extends Error {
 
 type PaymentAttempt = {
   id: string;
-  session_id: string;
+  session_id: string | null;
   product_slug: string;
   provider_reference: string;
   provider_transaction_id: string | null;
@@ -298,7 +298,9 @@ export async function verifyAndRecordFlutterwavePayment(reference: string, trans
   if (expectedSessionId && attempt.session_id !== expectedSessionId) throw new Error("Payment does not belong to this session.");
 
   if (attempt.status === "paid") {
-    await ensurePaidReportEntitlement(attempt.id);
+    // A customer may have deleted the assessment after payment. Keep the
+    // financial record, but never recreate report data for a deleted session.
+    if (attempt.session_id) await ensurePaidReportEntitlement(attempt.id);
     return attempt;
   }
 

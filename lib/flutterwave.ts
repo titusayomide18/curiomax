@@ -262,7 +262,7 @@ export async function verifyFlutterwavePaymentByReference(reference: string, exp
   if (result.status !== "successful") {
     if (result.status === "cancelled" || result.status === "failed") {
       const fullAttempt = await db<PaymentAttempt[]>(
-        `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&session_id=eq.${encodeURIComponent(attempt.session_id)}&select=*&limit=1`
+        `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&select=*&limit=1`
       );
       const checkoutUrl = fullAttempt[0]?.checkout_url;
       if (checkoutUrl) {
@@ -271,7 +271,7 @@ export async function verifyFlutterwavePaymentByReference(reference: string, exp
         await disableFlutterwavePaymentLink(checkoutUrl);
       }
       await db(
-        `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&session_id=eq.${encodeURIComponent(attempt.session_id)}&status=eq.pending`,
+        `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&status=eq.pending`,
         {
           method: "PATCH",
           body: JSON.stringify({

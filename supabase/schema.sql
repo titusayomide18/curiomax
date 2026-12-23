@@ -138,3 +138,103 @@ alter table public.payment_attempts
   add column if not exists checkout_url text;
 create unique index if not exists payment_attempts_one_pending_per_session_idx
   on public.payment_attempts (session_id) where status = 'pending';
+
+
+-- Atomic paid-report entitlement creation. Only a verified paid attempt can
+-- create an entitlement; repeated calls are safe and return the same row.
+create or replace function public.ensure_paid_report_entitlement(
+  p_payment_attempt_id uuid
+)
+returns table (
+  id uuid,
+  session_id uuid,
+  payment_attempt_id uuid,
+  status text
+)
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  payment public.payment_attempts%rowtype;
+  report public.paid_reports%rowtype;
+begin
+  select * into payment
+  from public.payment_attempts
+  where public.payment_attempts.id = p_payment_attempt_id
+    and public.payment_attempts.status = 'paid'
+  for update;
+
+  if not found then
+    raise exception 'Verified paid payment attempt required';
+  end if;
+
+  insert into public.paid_reports (
+    session_id, payment_attempt_id, product_slug, status
+  )
+  values (
+    payment.session_id, payment.id, payment.product_slug, 'pending'
+  )
+  on conflict (session_id) do nothing;
+
+  select * into report
+  from public.paid_reports
+  where public.paid_reports.session_id = payment.session_id;
+
+  if report.payment_attempt_id <> payment.id then
+    raise exception 'Session already has a different paid report entitlement';
+  end if;
+
+  return query select report.id, report.session_id,
+    report.payment_attempt_id, report.status;
+end;
+$$;
+
+revoke all on function public.ensure_paid_report_entitlement(uuid)
+  from public, anon, authenticated;
+grant execute on function public.ensure_paid_report_entitlement(uuid)
+  to service_role;
+
+-- Atomic generation claim with a five-minute stale-worker lease.
+create or replace function public.claim_paid_report_generation(
+  p_report_id uuid,
+  p_stale_before timestamptz
+)
+returns table (
+  id uuid,
+  status text,
+  payment_attempt_id uuid,
+  generation_attempts integer
+)
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  return query
+  update public.paid_reports as report
+  set
+    status = 'generating',
+    generation_attempts = report.generation_attempts + 1,
+    updated_at = pg_catalog.now(),
+    last_error_code = null
+  where report.id = p_report_id
+    and (
+      report.status in ('pending', 'failed')
+      or (
+        report.status = 'generating'
+        and report.updated_at < p_stale_before
+      )
+    )
+  returning
+    report.id,
+    report.status,
+    report.payment_attempt_id,
+    report.generation_attempts;
+end;
+$$;
+
+revoke all on function public.claim_paid_report_generation(uuid, timestamptz)
+  from public, anon, authenticated;
+grant execute on function public.claim_paid_report_generation(uuid, timestamptz)
+  to service_role;

@@ -70,8 +70,8 @@ grant select, insert, update, delete
 -- fixed at checkout creation; never trust browser-supplied amounts or status.
 create table if not exists public.payment_attempts (
   id uuid primary key default gen_random_uuid(),
-  session_id uuid not null
-    references public.experience_sessions (id) on delete cascade,
+  session_id uuid
+    references public.experience_sessions (id) on delete set null,
   product_slug text not null,
   provider text not null default 'flutterwave'
     check (provider = 'flutterwave'),
@@ -331,3 +331,53 @@ revoke all on function public.check_rate_limit(text, integer, integer)
   from public, anon, authenticated;
 grant execute on function public.check_rate_limit(text, integer, integer)
   to service_role;
+
+
+-- Privacy retention. Paid transaction evidence survives deletion of its
+-- anonymous session; assessment responses and report content cascade away.
+create index if not exists payment_attempts_paid_retention_idx
+  on public.payment_attempts (verified_at)
+  where status = 'paid';
+
+-- Enable Supabase Cron and schedule daily retention tasks (UTC).
+create extension if not exists pg_cron with schema pg_catalog;
+
+select cron.schedule(
+  'curiomax-scrub-expired-payment-metadata',
+  '0 3 * * *',
+  $job$
+    update public.payment_attempts
+    set customer_email = null,
+        checkout_url = null,
+        updated_at = now()
+    where status = 'paid'
+      and verified_at < now() - interval '30 days'
+      and (customer_email is not null or checkout_url is not null);
+  $job$
+);
+
+select cron.schedule(
+  'curiomax-delete-expired-unpaid-attempts',
+  '5 3 * * *',
+  $job$
+    delete from public.payment_attempts
+    where status <> 'paid'
+      and created_at < now() - interval '37 days';
+  $job$
+);
+
+select cron.schedule(
+  'curiomax-delete-expired-sessions',
+  '10 3 * * *',
+  $job$
+    delete from public.experience_sessions as session
+    where session.expires_at < now() - interval '7 days'
+      and not exists (
+        select 1
+        from public.payment_attempts as payment
+        where payment.session_id = session.id
+          and payment.status = 'paid'
+          and payment.verified_at >= now() - interval '30 days'
+      );
+  $job$
+);

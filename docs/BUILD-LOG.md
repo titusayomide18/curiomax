@@ -39,7 +39,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] User ran `npm run typecheck`, `npm run lint` and `npm run build`; all passed.
 - [x] User confirmed the existing completed report loads successfully from the stored entitlement.
 
-**Milestone 3F — Distributed API abuse protection: IMPLEMENTED; LOCAL VERIFICATION PENDING.**
+**Milestone 3F — Distributed API abuse protection: IMPLEMENTED; TYPECHECK, LINT AND PRODUCTION BUILD PASSED.**
 
 - [x] Added an atomic Postgres fixed-window rate limiter shared across serverless instances.
 - [x] Rate-limit bucket keys are HMAC digests; raw IP addresses and session IDs are not stored.
@@ -52,8 +52,8 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] Kept Flutterwave webhooks exempt from IP limits so provider retries are not blocked; signature verification and provider-side transaction verification remain mandatory.
 - [x] Added opportunistic cleanup of rate-limit state older than 48 hours.
 - [x] Applied the Supabase migration and verified the atomic counter allows requests up to the configured threshold, rejects the next request and returns a retry interval.
-- [ ] User to pull latest main and run typecheck, lint and production build.
-- [ ] Run local browser/API smoke tests, including one deliberate rate-limit rejection and oversized-body rejection.
+- [x] User pulled the latest main and confirmed `npm run typecheck`, `npm run lint` and `npm run build` all passed on 2026-12-23.
+- [ ] Run focused local browser/API smoke tests: confirm the existing paid report still retrieves, normal answer writes remain within the configured limit, and bounded-body/rate-limit responses behave correctly. No new payment is required.
 
 **Milestone 3F implementation commits**
 - `5087609` — add distributed rate limiter and bounded JSON reader.
@@ -68,11 +68,13 @@ This is the durable project handoff. Update it at the end of every coding sessio
 
 **Next after Milestone 3F verification**
 
-1. Review remaining callback/payment edge cases and logging.
-2. Decide retention/deletion, production price/currency, refund and support terms.
-3. Reconcile catalogue status and customer-facing availability copy.
-4. Configure Vercel production environment and Flutterwave webhook; run sandbox deployment smoke tests.
-5. Complete mobile/desktop QA and a final purchase-to-report walkthrough.
+1. Complete focused local browser/API smoke tests; do not repeat the already-passed session persistence or payment purchase tests unless relevant code changes.
+2. Review remaining callback/payment edge cases and logging.
+3. Decide retention/deletion, production price/currency, refund and support terms.
+4. Reconcile catalogue status and customer-facing availability copy.
+5. Design the share-card and WhatsApp Status flow: spoiler-safe headline/keywords, branded image, optional share link, and clear privacy controls. This is planned, not implemented yet.
+6. Configure Vercel production environment and Flutterwave webhook; run sandbox deployment smoke tests.
+7. Complete mobile/desktop QA and a final purchase-to-report walkthrough.
 
 
 

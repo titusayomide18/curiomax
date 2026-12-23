@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createHmac } from "node:crypto";
+import { isIP } from "node:net";
 
 type LimitRule = { limit: number; windowSeconds: number };
 
@@ -18,9 +19,16 @@ function getSupabaseConfig() {
 }
 
 function getClientAddress(request: Request) {
-  const trustedAddress = request.headers.get("x-real-ip");
-  const forwardedAddress = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const address = trustedAddress?.trim() || forwardedAddress;
+  const candidates = [
+    request.headers.get("x-real-ip"),
+    request.headers.get("x-vercel-forwarded-for"),
+    request.headers.get("x-forwarded-for")?.split(",")[0]
+  ];
+
+  const address = candidates
+    .map((candidate) => candidate?.trim() ?? "")
+    .find((candidate) => candidate.length <= 64 && isIP(candidate) !== 0);
+
   if (address) return address;
   if (process.env.NODE_ENV !== "production") return "local-development";
   throw new Error("The request source could not be identified.");

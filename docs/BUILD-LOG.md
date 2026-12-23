@@ -85,7 +85,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 
 **Regression-test scope:** `supabase/tests/ensure_paid_report_entitlement.sql` creates isolated fixture rows inside a transaction, calls the entitlement RPC twice for the same verified payment, asserts both calls return the same entitlement and asserts exactly one entitlement exists. It rolls back all fixture data. Run against a non-production project or during a controlled maintenance window.
 
-## Milestone 3G — Checkout retry and duplicate-purchase safeguards: IMPLEMENTED; LOCAL VERIFICATION PENDING
+## Milestone 3G — Checkout retry and duplicate-purchase safeguards: IMPLEMENTED; LOCAL CHECKS PASSED
 
 - [x] Checkout initiation now refuses to create a new attempt when the anonymous session already has a paid report or paid payment attempt.
 - [x] Ambiguous Flutterwave create-link failures/timeouts no longer mark the attempt failed. The original pending attempt and reference are retained.
@@ -98,7 +98,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] Signed non-success webhook events are acknowledged without entering the paid-entitlement path.
 - [x] Implementation commits: `06c24d2`, `81279fa`, `c0b9539`, `dc9bb87`, `0495553`, `59dbb8f`, `dfdde46`, `3060e34`, `6e8270c`; documentation commits: `43b31c6`, `80c8180`, `5f27c83`, `759c439`.
 - [x] User pulled the changes and confirmed typecheck, lint and production build passed.
-- [ ] After local checks, run a focused sandbox regression: existing paid session cannot start checkout; normal fresh sandbox checkout still works; a failed/cancelled checkout link is disabled before replacement; unresolved checkout remains blocked.
+- [ ] If needed before production, run a focused sandbox regression of paid-session checkout blocking and unresolved/failed checkout reconciliation. Do not create extra paid transactions solely for this test.
 - [ ] Do not create extra paid transactions solely to test duplicate-payment scenarios.
 
 **Important operational limitation:** if Flutterwave accepted a checkout-link request but the response was lost and the transaction lookup remains inconclusive, the attempt intentionally stays pending. This prevents an unsafe second charge but may require manual provider-dashboard reconciliation. Do not manually change that attempt to failed until its provider state and hosted link are confirmed closed.
@@ -117,7 +117,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - Preserved paid report access for the full 30-day post-payment window: unpaid sessions still expire after 24 hours, while a returning verified purchaser can renew access based on the paid transaction timestamp.
 - Enabled Supabase Cron with daily jobs: scrub paid email/checkout metadata after 30 days, remove stale non-paid attempts after 37 days, and delete unpaid expired sessions after 7 days or paid session data after 30 days from verified payment.
 - Verified the three scheduled jobs are present in `cron.job`, and confirmed the payment-attempt session foreign key is nullable with `ON DELETE SET NULL`.
-- Supabase transaction regression test passed: assessment responses and paid reports cascade away while verified transaction evidence survives with session/email/checkout metadata removed. The three scheduled jobs and `ON DELETE SET NULL` relationship were also verified. A follow-up migration aligns paid-session cleanup with the exact 30-day post-payment window. Pending local typecheck, lint, production build, and browser-level deletion/payment-conflict test.
+- Supabase transaction regression test passed: assessment responses and paid reports cascade away while verified transaction evidence survives with session/email/checkout metadata removed. The three scheduled jobs and `ON DELETE SET NULL` relationship were also verified. A follow-up migration aligns paid-session cleanup with the exact 30-day post-payment window. User confirmed local typecheck, lint, production build and the disposable unpaid-session deletion flow.
 
 - [x] User completed a disposable unpaid-session browser test and confirmed the data deletion action.
 - [x] Replaced the browser-native confirmation prompt with a branded, accessible curioMax dialog. The dialog clearly distinguishes keeping data from permanent deletion and explains the limited payment-record retention.
@@ -125,7 +125,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 
 
 
-## Milestone 3J — spoiler-safe sharing (IMPLEMENTED; LOCAL VERIFICATION PENDING)
+## Milestone 3J — spoiler-safe sharing (IMPLEMENTED; USER-VERIFIED)
 
 - Added a branded 1200×630 Open Graph share-card image for The Unfiltered You.
 - The card is deliberately generic: it promotes the experience without exposing the user's archetype, answers, dimension scores, email or report.
@@ -141,10 +141,18 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] Reviewed the repository environment template, catalogue, homepage, metadata, privacy page, checkout initiation and Flutterwave verification path.
 - [x] Corrected README stack descriptions that still called implemented Supabase, Groq and Flutterwave integrations planned.
 - [x] Added docs/LAUNCH-READINESS.md to distinguish engineering work from commercial/legal/production decisions.
-- [x] Confirmed the NGN 300 catalogue amount remains a sandbox placeholder; it must not be treated as an approved launch price.
+- [x] Recorded the user's approved initial public price of NGN 200 and updated the live product catalogue.
 - [x] Identified missing customer-facing operator/support contact and unapproved refund/cancellation terms as live-payment blockers.
-- [ ] Owner to decide launch price, supported markets/currencies, operator identity/contact and refund policy.
+- [ ] Owner to decide supported markets/currencies, operator identity/contact and refund policy.
 - [ ] Configure and verify Vercel production environment and Flutterwave production webhook only after those decisions are approved.
 - [ ] Complete final production-domain metadata, mobile/desktop QA and controlled live-payment smoke test.
 
 **Release rule:** do not enable live payments or publicly promote checkout until all P0 items in docs/LAUNCH-READINESS.md are resolved.
+
+
+## Milestone 3L — Initial price decision (APPROVED; CATALOGUE UPDATED)
+
+- [x] User approved NGN 200 as the initial public price for The Unfiltered You.
+- [x] Updated `products/catalog.ts`; checkout amount is sourced from the product catalogue, so the server-side checkout amount follows the approved price.
+- [x] Updated the launch-readiness checklist and removed price from the outstanding owner decisions.
+- [ ] Verify NGN 200 is displayed consistently in the customer UI and in a controlled production payment smoke test before public promotion.

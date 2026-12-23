@@ -50,7 +50,7 @@ export default function OpenGraphImage() {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(255,255,255,.16)", paddingTop: 24 }}>
           <div style={{ display: "flex", color: "#e8def6", fontSize: 21 }}>Find out what yours says.</div>
-          <div style={{ display: "flex", color: "#93899f", fontSize: 16, letterSpacing: "2px" }}>CURIOMAX.COM</div>
+          <div style={{ display: "flex", color: "#93899f", fontSize: 16, letterSpacing: "2px" }}>A SMALL DISCOVERY, JUST FOR YOU</div>
         </div>
       </div>
     ),

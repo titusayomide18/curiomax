@@ -59,3 +59,19 @@ First ship a polished responsive product-discovery frontend and maintainable Nex
 - Redirect callbacks and signed webhooks both re-verify the transaction with Flutterwave before recording payment.
 - Report generation is requested only after a verified payment has created a paid-report entitlement. The report API is session-cookie protected.
 - Initial checkout amount is the catalogue's NGN 300 placeholder. This is for sandbox integration only; do not enable live payments until price, fees, refunds, support and retention terms are approved.
+
+## API abuse protection
+- Public API routes use a Postgres-backed fixed-window rate limiter, so counters are shared across Vercel serverless instances.
+- Rate-limit bucket identifiers are HMAC-SHA256 digests keyed with the server-only Supabase service key. Raw IP addresses and session IDs are not written to the rate-limit table.
+- Vercel's `x-real-ip` / `x-forwarded-for` request headers supply the client IP. If production requests lack a trusted client IP or the limiter database is unavailable, protected routes fail closed.
+- Current initial limits:
+  - Session creation: 8 per IP per 10 minutes.
+  - Answer reads: 90 per IP and 60 per session per minute.
+  - Answer writes: 45 per IP and 30 per session per minute.
+  - Checkout initiation: 5 per IP and 3 per session per 15 minutes.
+  - Report reads: 60 per IP and 30 per session per minute.
+  - Report generation: 6 per IP and 3 per session per 10 minutes.
+  - Payment callback verification: 10 per IP per 5 minutes.
+- JSON request bodies are streamed with explicit byte ceilings: 2 KiB for checkout, 8 KiB for answer updates and 16 KiB for Flutterwave webhooks. Content-Length is checked early, but the stream is also capped when the header is absent or inaccurate.
+- Flutterwave webhooks are not IP-rate-limited because provider retries must remain reliable; the handler requires the configured webhook hash, caps payload size and re-verifies transactions with Flutterwave before granting value.
+- Rate-limit rows older than 48 hours are opportunistically pruned. The limiter is an abuse-control layer, not a replacement for provider quotas, WAF controls or CAPTCHA if abuse patterns justify them.

@@ -215,7 +215,7 @@ export function calculateResult(answers: number[]): AssessmentResult {
   const outward = scores.socialEnergy >= 50;
   const peopleAware = scores.decisionStyle >= 50;
 
-  const archetypes = {
+    const archetypes: Record<string, Omit<AssessmentResult, "dimensions">> = {
     "false-false": {
       title: "The Quiet Analyst",
       subtitle: "You notice more than you announce.",
@@ -244,7 +244,8 @@ export function calculateResult(answers: number[]): AssessmentResult {
       strengths: ["Building rapport", "Collaborative energy", "Reading the room"],
       watchFor: "It is easy to become the person who keeps everything flowing. Remember that you do not have to manage every interaction."
     }
-  } as const;
+  };
+
 
   const key = `${outward ? "true" : "false"}-${peopleAware ? "true" : "false"}` as keyof typeof archetypes;
   const archetype = archetypes[key];

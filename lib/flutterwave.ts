@@ -90,6 +90,18 @@ export async function startFlutterwaveCheckout(email: string) {
   if (!product) throw new Error("This experience is unavailable.");
   const { appUrl } = config();
 
+  const paidReport = await readPaidReport(session.id);
+  if (paidReport) {
+    throw new Error("This report has already been unlocked for this session.");
+  }
+
+  const paidAttempts = await db<PaymentAttempt[]>(
+    `payment_attempts?session_id=eq.${session.id}&product_slug=eq.${PRODUCT_SLUG}&status=eq.paid&select=id&limit=1`
+  );
+  if (paidAttempts.length) {
+    throw new Error("A verified payment already exists for this session. Please refresh your report.");
+  }
+
   const existing = await db<PaymentAttempt[]>(
     `payment_attempts?session_id=eq.${session.id}&product_slug=eq.${PRODUCT_SLUG}&status=eq.pending&select=*&order=created_at.desc&limit=1`
   );
@@ -131,7 +143,11 @@ export async function startFlutterwaveCheckout(email: string) {
           title: "curioMax — The Unfiltered You",
           description: "Your personalised self-reflection report"
         },
-        meta: { product_slug: PRODUCT_SLUG, payment_attempt_id: attempt.id }
+        meta: { product_slug: PRODUCT_SLUG, payment_attempt_id: attempt.id },
+        configurations: {
+          session_duration: 30,
+          max_retry_attempt: 3
+        }
       })
     });
     await db("payment_attempts?id=eq." + attempt.id, {
@@ -140,10 +156,10 @@ export async function startFlutterwaveCheckout(email: string) {
     });
     return { checkoutUrl: checkout.link, reference };
   } catch (error) {
-    await db("payment_attempts?id=eq." + attempt.id, {
-      method: "PATCH",
-      body: JSON.stringify({ status: "failed", updated_at: new Date().toISOString() })
-    }).catch(() => undefined);
+    // A timeout or lost response is ambiguous: Flutterwave may have created
+    // the hosted checkout. Keep this attempt pending so a retry cannot create
+    // a second reference/charge. Reconcile it by tx_ref before replacing it.
+    console.error("Flutterwave checkout creation did not complete", "attempt", attempt.id);
     throw error;
   }
 }
@@ -178,6 +194,18 @@ export async function verifyFlutterwavePaymentByReference(reference: string, exp
 
   if (result.status !== "successful") {
     if (result.status === "cancelled" || result.status === "failed") {
+      const fullAttempt = await db<PaymentAttempt[]>(
+        `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&session_id=eq.${encodeURIComponent(attempt.session_id)}&select=*&limit=1`
+      );
+      const checkoutUrl = fullAttempt[0]?.checkout_url;
+      if (checkoutUrl) {
+        // Do not permit a replacement checkout until the previous hosted link
+        // has been explicitly disabled at the provider.
+        await flutterwave<boolean>("/payments/link/disable", {
+          method: "POST",
+          body: JSON.stringify({ link: checkoutUrl })
+        });
+      }
       await db(
         `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&session_id=eq.${encodeURIComponent(attempt.session_id)}&status=eq.pending`,
         {

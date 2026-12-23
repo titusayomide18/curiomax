@@ -248,3 +248,30 @@ This policy does not exclude or limit any mandatory rights under Nigerian consum
 - [ ] Confirm the data-subject request and complaint handling process, including NDPC escalation information.
 - [ ] Add public navigation links to Terms, Privacy and Refunds only after the pages are complete and approved.
 - [ ] Record the approved effective date and retain a copy of each published version.
+
+
+---
+
+## Verification addendum — 23 December 2026
+
+This addendum records current provider-documentation checks. It does not convert the drafts into approved legal notices.
+
+### Vercel plan restriction
+
+Vercel's current Terms of Service state that Hobby-plan use is limited to personal or non-commercial use. Its pricing page likewise describes Hobby as personal/non-commercial and Pro as the plan for professional developers, freelancers and businesses. Because curioMax sells digital reports, do not deploy or operate its commercial production service on Hobby. The currently connected account/team is Hobby, and the user confirms curioMax has not been deployed. No project creation, deployment, plan change or billing action is authorized by this note. Before production deployment, either obtain a Vercel plan that permits commercial use or select another host whose current terms permit this use. The current listed Vercel Pro price is USD 20/month before applicable taxes; verify price and terms again at the time of purchase.
+
+### Groq data retention
+
+Groq's Trust Center states that API inputs and outputs may be stored for 30 days unless Zero Data Retention (ZDR) is enabled, or another stated exception applies. Groq states customers can enable ZDR in the console's Data Controls page, and Global ZDR prevents customer-data retention across GroqCloud. The curioMax account's actual ZDR setting has not yet been inspected. Until verified, describe the provider's 30-day retention possibility accurately and do not claim ZDR is enabled. Reconcile this provider retention with the site's own 30-day deletion schedule and document the actual prompt fields sent to Groq.
+
+### Flutterwave refunds
+
+Flutterwave's current refund documentation says a refund API response may indicate that a refund was initiated; the status and disbursement destination must be tracked to determine the final outcome. The documented statuses include processing, pending payment-method-specific states, completed, and payment-method-specific completed states. A generic completed response is not necessarily proof that the customer has received the funds. The documentation currently lists indicative completion periods by payment method, but curioMax should not publish a fixed promise until its production account, payment methods and refund workflow are confirmed. Refunds below NGN 100 are not accepted by the documented API; curioMax's NGN 200 product price is above that minimum, but confirm the exact transaction/refund behavior in the production account. Card refunds are not reliable to test in Flutterwave Test Mode; a controlled production test is required before making customer-facing timing claims.
+
+### NDPA notice and cross-border processing
+
+The Nigeria Data Protection Act 2023 section 27 requires information including the controller's identity and residence/place of business, contact details, processing purposes/lawful basis, recipients, rights, retention period, complaint rights and automated decision-making/profiling information. Sections 41–42 govern transfers of personal data outside Nigeria and require an appropriate transfer basis and recorded assessment. The neighbourhood-level descriptor Gwarimpa 1, Abuja, FCT, Nigeria remains subject to legal sufficiency review. Do not invent a more precise address. Confirm provider contracting entities, subprocessors, processing locations, transfer safeguards and the basis recorded for each relevant transfer before publication.
+
+### Publication status
+
+The Privacy Policy, Terms and Refund Policy remain internal drafts. Do not link them as final customer-facing legal terms or describe the service as legally cleared until the address, age/eligibility, provider transfer, ZDR, refund-operation and legal-review gates are closed.

@@ -11,56 +11,48 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] Refresh recovery and “Continue your experience” flow.
 - [x] User confirmed persistence and resume work. Do not repeat these tests without a relevant code change.
 
-**Milestone 3C — Paid report and payment lifecycle: FIRST END-TO-END SANDBOX TEST PASSED.**
+**Milestone 3C — Paid report and payment lifecycle: SANDBOX END-TO-END TEST PASSED.**
 
-- [x] Supabase `payment_attempts` and `paid_reports` tables created with RLS and service-role-only access.
+- [x] Supabase payment/report tables created with RLS and service-role-only access.
 - [x] Groq structured-output report generator implemented with runtime validation and a repair attempt.
 - [x] Flutterwave hosted checkout, callback verification and webhook verification implemented.
-- [x] Verified payment creates a report entitlement; report generation can be retried without another charge.
-- [x] User completed a sandbox checkout and confirmed the full report displayed successfully on 2026-12-23.
-- [x] User feedback: the report was too long and could overwhelm some readers.
-- [ ] Latest report-readability changes below still require local typecheck, lint, build and browser review.
+- [x] User completed a sandbox checkout and confirmed the full paid report displayed successfully on 2026-12-23.
+- [x] Existing paid report was retrieved successfully from Supabase without another charge or Groq generation.
 
-**Milestone 3D — Report readability: IMPLEMENTATION PUSHED, LOCAL VERIFICATION PENDING.**
+**Milestone 3D — Report readability: IMPLEMENTED; LOCAL CHECKS PASSED.**
 
-- [x] Reworked the report page into a summary-first experience.
-- [x] Added the four dimension indicators and surfaced the four practical playbook actions near the top.
-- [x] Moved communication, decision-making, strengths and friction-point explanations into collapsed-by-default sections.
-- [x] Reduced the generation target from 700–1,000 words to approximately 400–550 words and tightened runtime field limits.
-- [x] Updated the report specification to reflect progressive disclosure.
-- [ ] User to pull latest main, run checks, and inspect the report on desktop and mobile.
-- [ ] If the layout feels right, test a newly generated report. Existing stored reports retain their old content and will not be regenerated automatically.
+- [x] Summary-first report layout with four dimension indicators and four practical playbook actions near the top.
+- [x] Communication, decision-making, strengths and friction-point details are collapsed by default.
+- [x] Groq output target reduced to approximately 400–550 words with tighter field limits.
+- [x] User pulled the changes and confirmed typecheck, lint and production build passed.
 
-**Latest commits for Milestone 3D**
-- `166f0dc` — summary-first report layout and expandable detail sections.
-- `69c6219` — concise Groq output target and stricter field limits.
-- `e4be206` — report presentation styles.
-- `ccb2ef7` — report specification update.
+**Milestone 3E — Payment entitlement and report-generation resilience: IMPLEMENTED; LOCAL CHECKS AND RETRIEVAL TEST PASSED.**
 
-**Milestone 3E — Payment entitlement and report-generation resilience: IMPLEMENTED; LOCAL VERIFICATION PENDING.**
+- [x] Atomic, server-role-only database function creates/returns an entitlement only for a payment attempt already marked paid.
+- [x] Payment verification repairs a missing entitlement on an already-paid attempt.
+- [x] Concurrent callback/webhook verification converges on one paid attempt and entitlement.
+- [x] Pending provider states remain pending; only explicit failed/cancelled states are finalized.
+- [x] Atomic report-generation claims include attempt counts and a five-minute stale-generation lease.
+- [x] Completion/failure updates are scoped to the generation attempt, preventing stale workers from overwriting newer attempts.
+- [x] Both database functions verified as SECURITY INVOKER; anon/authenticated cannot execute them; service_role can.
+- [x] Supabase security/performance/health checks returned no warning-or-higher findings.
+- [x] User ran `npm run typecheck`, `npm run lint` and `npm run build`; all passed.
+- [x] User confirmed the existing completed report loads successfully from the stored entitlement.
 
-- [x] Added an atomic, server-role-only database function that creates/returns a paid-report entitlement only for a payment attempt already marked paid.
-- [x] Payment verification now ensures entitlement even when the attempt was marked paid by an earlier callback/webhook but entitlement creation previously failed.
-- [x] Concurrent callback/webhook verification converges on the same paid attempt and entitlement.
-- [x] Provider states such as pending no longer get incorrectly recorded as failed; only explicit failed/cancelled states are finalized as such.
-- [x] Added an atomic report-generation claim function with incrementing attempt counts and a five-minute stale-generation lease.
-- [x] Completion/failure updates are tied to the generation attempt number so an expired worker cannot overwrite a newer attempt.
-- [x] Verified both database functions are SECURITY INVOKER; anon/authenticated cannot execute them; service_role can.
-- [x] Supabase project security/performance/health issue checks returned no warning-or-higher findings.
-- [ ] User to pull and run typecheck, lint and production build.
-- [ ] Re-test existing paid report retrieval and a fresh sandbox payment after local checks. No new charge is needed to validate already-paid report access.
+**Next milestone — Pre-launch hardening and product readiness.**
+
+1. Add abuse protection and bounded request handling to public endpoints, including session creation, answer writes, checkout initiation and report generation.
+2. Review webhook/callback edge cases and ensure operational logs never contain secrets, raw session tokens, answers, report content or customer email.
+3. Decide retention/deletion, production price/currency, refund and support terms; these remain unresolved and must not be assumed.
+4. Reconcile catalogue status and customer-facing availability copy.
+5. Configure Vercel production environment and Flutterwave webhook; run sandbox production-deployment smoke tests before considering live payments.
+6. Complete mobile/desktop QA and a final purchase-to-report walkthrough.
 
 **Milestone 3E commits**
 - `d1f3783` — payment entitlement idempotency and report generation lease logic.
 - `2e6c58c` — stale report generation recovery and attempt-scoped completion.
 - `ac9c4bb` — document database RPC functions in schema source.
-
-**Next after readability**
-1. Fix report-generation concurrency/idempotency edge cases and stale `generating` recovery.
-2. Reconcile payment verification idempotency so a verified payment always has a report entitlement, including after partial database failure.
-3. Add rate limiting, abuse protection and operational logging that never records secrets or raw answers.
-4. Decide retention/deletion, production price/currency and refund/support terms before live payments.
-5. Configure Vercel production environment and complete production smoke tests.
+- `87235e8` — update build log and handoff.
 
 The user works in VS Code on Windows / PowerShell. Project path:
 `C:\Users\ayomi\Documents\Code Projects\curioMax\curiomax`.

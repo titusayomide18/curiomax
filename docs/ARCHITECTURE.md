@@ -71,7 +71,7 @@ First ship a polished responsive product-discovery frontend and maintainable Nex
   - Answer writes: 45 per IP and 30 per session per minute.
   - Checkout initiation: 5 per IP and 3 per session per 15 minutes.
   - Report reads: 60 per IP and 30 per session per minute.
-  - Report generation: 6 per IP and 3 per session per 10 minutes.
+  - Report generation: 10 per IP and 5 per session per 10 minutes.
   - Payment callback verification: 10 per IP per 5 minutes.
 - JSON request bodies are streamed with explicit byte ceilings: 2 KiB for checkout, 8 KiB for answer updates and 16 KiB for Flutterwave webhooks. Content-Length is checked early, but the stream is also capped when the header is absent or inaccurate.
 - Flutterwave webhooks are not IP-rate-limited because provider retries must remain reliable; the handler requires the configured webhook hash, caps payload size and re-verifies transactions with Flutterwave before granting value.

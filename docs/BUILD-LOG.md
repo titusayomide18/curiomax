@@ -69,13 +69,69 @@ The Unfiltered You assessment currently runs client-side and produces a free det
 8. Update this log at the end of every milestone with changed files, decisions, verification, known issues and the next exact task.
 9. Keep user instructions practical and sequential for Windows PowerShell / VS Code.
 
-## Next milestone — turn the free snapshot into a complete paid product
-Before implementing backend integrations, define and review the paid deliverable for The Unfiltered You:
-- What the buyer receives beyond the free snapshot.
-- The report structure, level of specificity and useful recommendations.
-- How answers and deterministic dimension scores feed the report.
-- What AI may interpret or write, and what must remain deterministic.
-- Price/currency presentation for a global audience.
-- What data must be retained, for how long, and how users can discard it.
+## Current milestone
+**Milestone 3A — The Unfiltered You paid report specification: DRAFT COMPLETE**
 
-Then implement the paid journey in separate testable slices: anonymous session and answer persistence, unlock/checkout creation, verified payment/webhooks, paid report generation, and report retrieval. Keep the first release narrow and secure; do not integrate all providers in one untestable jump.
+- [x] Inspected the latest `main` versions of the assessment engine, client flow, catalogue, product strategy and architecture.
+- [x] Confirmed the current assessment has 12 questions, four dimensions and four deterministic archetypes.
+- [x] Created `docs/UNFILTERED-YOU-REPORT-SPEC.md` with the paid deliverable, report structure, structured output contract, AI/deterministic boundaries, validation, safety, lifecycle, failure handling and unresolved privacy decisions.
+- [ ] User review/approval of report content, privacy/retention and pricing.
+- [ ] After approval, begin Milestone 3B: anonymous sessions and answer persistence.
+
+## Latest repository observations
+- The current `products/catalog.ts` on GitHub marks `the-unfiltered-you` as `live`; preserve this current user-authored state unless the user directs otherwise.
+- The current assessment UI still says payment and extended reports are not available yet. The `live` catalogue status and this UI copy should be reconciled before public launch; do not silently change either during report-spec work.
+- The current client assessment keeps answers in local React state and does not persist them server-side.
+- The latest `products/unfiltered-you.ts` on `main` is the source of truth. Preserve its questions, scoring and archetype copy.
+
+## Current milestone handoff
+Milestone 3A specification is committed in `docs/UNFILTERED-YOU-REPORT-SPEC.md`. It defines a roughly 700–1,000 word report with seven sections, a structured JSON contract, runtime validation requirements, deterministic score ownership, AI generation constraints, idempotent payment/generation lifecycle and failure handling.
+
+Important unresolved product decisions:
+1. Approve or revise the seven paid report sections and depth.
+2. Set anonymous session, raw-answer and report retention periods; decide deletion and recovery behaviour.
+3. Confirm launch pricing and international currency approach. Existing NGN catalogue values are placeholders.
+4. Reconcile the catalogue's current `live` status with the assessment UI's “payment and extended reports are not available yet” notice before public launch.
+
+## Product and technical decisions
+- Brand/repository: curioMax / titusayomide18/curiomax.
+- Audience: global.
+- Positioning: polished, curiosity-driven, shareable digital experiences; AI is an implementation detail.
+- Commercial model: low-cost one-time purchase per experience. Catalogue NGN prices are placeholders, not final international pricing.
+- Funnel: complete experience first, then show a clear unlock offer; verify payment server-side before releasing a paid report.
+- Accounts: no forced account creation in the initial anonymous flow.
+- Isolation: each browser/device receives its own independent server-managed session; no invasive fingerprinting.
+- AI: hybrid approach. Deterministic scoring for structured assessments; AI for useful narrative and personalization.
+- AI keys: separate per-product key references can help attribution and revocation, but do not guarantee independent provider rate limits. Keep keys server-side and enforce application-level quotas/backpressure.
+- Payments: Flutterwave is the current candidate; verify current API and webhook documentation before integration.
+- Hosting: Vercel.
+- Database: Supabase.
+- First experience: The Unfiltered You, an entertainment/self-reflection snapshot, not a clinical or validated psychological assessment.
+- Product roadmap is in `docs/PRODUCT-STRATEGY.md`; architecture and security boundaries are in `docs/ARCHITECTURE.md`.
+
+## Current implementation boundaries
+The Unfiltered You assessment currently runs client-side and produces a free deterministic snapshot. It does not yet persist answers, create anonymous server sessions, call an AI provider, accept payment, or generate a paid report. Do not imply those integrations exist.
+
+## Key files
+- `products/catalog.ts` — catalogue metadata and starter prices.
+- `products/unfiltered-you.ts` — questions, dimensions, deterministic scoring and archetype copy.
+- `app/experiences/the-unfiltered-you/page.tsx` — route metadata and page entry.
+- `app/experiences/the-unfiltered-you/unfiltered-you.tsx` — client-side assessment flow and result UI.
+- `app/page.tsx` — homepage and catalogue.
+- `app/globals.css` — global and experience styling.
+- `docs/PRODUCT-STRATEGY.md` — product positioning, monetization and roadmap.
+- `docs/ARCHITECTURE.md` — sessions, AI, payment and data architecture.
+- `docs/UNFILTERED-YOU-REPORT-SPEC.md` — paid report product and generation contract.
+- `docs/BUILD-LOG.md` — this handoff.
+
+## Coding-session rules
+1. Inspect the current repository before editing; never assume old chat context is more current than GitHub.
+2. Read this file, `docs/PRODUCT-STRATEGY.md`, and `docs/ARCHITECTURE.md` before significant implementation.
+3. Work in small, coherent milestones.
+4. Preserve user changes; inspect diffs before overwriting files.
+5. Run lint, typecheck and production build where available. Distinguish user-reported verification from checks independently run.
+6. Never claim deployment or integration succeeded without verification.
+7. Keep secrets out of source control and client bundles.
+8. Update this log at the end of every coding session with changed files, decisions, verification, known issues and the next exact task.
+9. Keep user instructions practical and sequential for Windows PowerShell / VS Code.
+

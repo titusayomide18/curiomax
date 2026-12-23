@@ -28,19 +28,16 @@ export default function HomePage() {
           <div className="section-caption">Short, personal, and made to be shared.</div>
         </div>
         <div className="experience-grid">
-          {experiences.map((experience) => {
-            const available = experience.status === "available";
-            return (
-              <article className={"experience-card " + (!available ? "card-disabled" : "")} key={experience.slug} aria-label={experience.title + ", " + (available ? "available" : "coming soon")}>
-                <div className="card-top"><span className="card-number">{experience.number} / 12</span><span className="card-tag">{experience.eyebrow}</span></div>
-                <span className={"card-status " + (available ? "live" : "")}>{available ? "In the works" : "Coming soon"}</span>
-                <div className="card-art" aria-hidden="true"><div className={"art-shape art-" + experience.accent} /></div>
-                <div className="card-title">{experience.title}</div>
-                <p className="card-description">{experience.description}</p>
-                <div className="card-bottom"><span className="card-meta">{experience.duration}</span><span className="card-price">{formatPrice(experience.price, experience.currency)}</span></div>
-              </article>
-            );
-          })}
+          {experiences.map((experience) => (
+            <article className="experience-card card-disabled" key={experience.slug} aria-label={experience.title + ", coming soon"}>
+              <div className="card-top"><span className="card-number">{experience.number} / 12</span><span className="card-tag">{experience.eyebrow}</span></div>
+              <span className="card-status">Coming soon</span>
+              <div className="card-art" aria-hidden="true"><div className={"art-shape art-" + experience.accent} /></div>
+              <div className="card-title">{experience.title}</div>
+              <p className="card-description">{experience.description}</p>
+              <div className="card-bottom"><span className="card-meta">{experience.duration}</span><span className="card-price">{formatPrice(experience.price, experience.currency)}</span></div>
+            </article>
+          ))}
         </div>
       </section>
 

@@ -29,13 +29,13 @@ export default function HomePage() {
         </div>
         <div className="experience-grid">
           {experiences.map((experience) => (
-            <article className="experience-card card-disabled" key={experience.slug} aria-label={experience.title + ", coming soon"}>
+            <article className={`experience-card ${experience.status === "coming-soon" ? "card-disabled" : "card-live"}`} key={experience.slug} aria-label={experience.title + (experience.status === "live" ? ", available now" : ", coming soon")}>
               <div className="card-top"><span className="card-number">{experience.number} / 12</span><span className="card-tag">{experience.eyebrow}</span></div>
-              <span className="card-status">Coming soon</span>
+              <span className={`card-status ${experience.status === "live" ? "live" : ""}`}>{experience.status === "live" ? "Try it now" : "Coming soon"}</span>
               <div className="card-art" aria-hidden="true"><div className={"art-shape art-" + experience.accent} /></div>
-              <div className="card-title">{experience.title}</div>
+              {experience.status === "live" ? <Link className="card-title card-title-link" href={`/experiences/${experience.slug}`}>{experience.title} <ArrowRight size={15} /></Link> : <div className="card-title">{experience.title}</div>}
               <p className="card-description">{experience.description}</p>
-              <div className="card-bottom"><span className="card-meta">{experience.duration}</span><span className="card-price">{formatPrice(experience.price, experience.currency)}</span></div>
+              <div className="card-bottom"><span className="card-meta">{experience.duration}</span><span className="card-price">{experience.status === "live" ? "Free preview" : formatPrice(experience.price, experience.currency)}</span></div>
             </article>
           ))}
         </div>

@@ -79,12 +79,21 @@ This is the durable project handoff. Update it at the end of every coding sessio
 6. Configure Vercel production environment and Flutterwave webhook; run sandbox deployment smoke tests.
 7. Complete mobile/desktop QA and a final purchase-to-report walkthrough.
 
-## Next milestone — 3G: payment lifecycle hardening
+## Milestone 3G — Checkout retry and duplicate-purchase safeguards: IMPLEMENTED; LOCAL VERIFICATION PENDING
 
-- Review and close duplicate checkout, late webhook and ambiguous provider-timeout cases.
-- Preserve the already-tested sandbox payment and report retrieval path.
-- Do not enable live payments until production price, retention, refund/support terms and deployment configuration are approved.
-- Share-card / WhatsApp Status delivery remains a planned growth feature; no customer report content should be shared without an explicit user action.
+- [x] Checkout initiation now refuses to create a new attempt when the anonymous session already has a paid report or paid payment attempt.
+- [x] Ambiguous Flutterwave create-link failures/timeouts no longer mark the attempt failed. The original pending attempt and reference are retained.
+- [x] A retry with an unresolved pending attempt first checks the same transaction reference with Flutterwave. A replacement reference is not created while provider status remains unknown or pending.
+- [x] A verified successful reconciliation stops checkout retry and directs the customer back to the existing report.
+- [x] Confirmed failed/cancelled attempts with a stored hosted link have that link disabled through Flutterwave before the attempt is marked closed and a replacement checkout can be created.
+- [x] Hosted checkout sessions now have a 30-minute provider-side duration and a maximum of three failed payment retries.
+- [x] Architecture documentation records the new payment safety behaviour and the manual-reconciliation limitation for unresolved provider states.
+- [ ] User to pull latest changes and run typecheck, lint and production build.
+- [ ] After local checks, run a focused sandbox regression: existing paid session cannot start checkout; normal fresh sandbox checkout still works; a failed/cancelled checkout link is disabled before replacement; unresolved checkout remains blocked.
+- [ ] Do not create extra paid transactions solely to test duplicate-payment scenarios.
+
+**Important operational limitation:** if Flutterwave accepted a checkout-link request but the response was lost and the transaction lookup remains inconclusive, the attempt intentionally stays pending. This prevents an unsafe second charge but may require manual provider-dashboard reconciliation. Do not manually change that attempt to failed until its provider state and hosted link are confirmed closed.
+
 
 ## Working directory
 

@@ -29,6 +29,7 @@ export default function UnfilteredYou() {
         if (!active || !saved) return;
         const restored = questions.map((item) => saved.answers[item.id]).filter((value) => value !== undefined);
         setAnswers(restored);
+        setCurrent(Math.min(restored.length, questions.length - 1));
         setSessionExists(true);
         if (saved.complete && restored.length === questions.length) setStage("result");
       })

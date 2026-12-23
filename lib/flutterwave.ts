@@ -54,7 +54,7 @@ async function db<T>(path: string, init: RequestInit = {}): Promise<T> {
   });
   const body = await response.text();
   if (!response.ok) {
-    console.error("Payment database request failed", response.status, body.slice(0, 300));
+    console.error("Payment database request failed", response.status);
     throw new Error("Payment storage is temporarily unavailable.");
   }
   return body ? JSON.parse(body) as T : undefined as T;
@@ -74,7 +74,7 @@ async function flutterwave<T>(path: string, init: RequestInit = {}): Promise<T> 
   });
   const payload = await response.json() as { status?: string; message?: string; data?: T };
   if (!response.ok || payload.status !== "success" || payload.data === undefined) {
-    console.error("Flutterwave API request failed", response.status, payload.message ?? "unknown error");
+    console.error("Flutterwave API request failed", response.status);
     throw new Error("The payment provider is temporarily unavailable. Please try again.");
   }
   return payload.data;

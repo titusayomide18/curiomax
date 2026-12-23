@@ -10,11 +10,11 @@ export type Experience = {
   currency: "NGN";
   category: ExperienceCategory;
   accent: "violet" | "rose" | "amber" | "blue" | "mint";
-  status: "available" | "coming-soon";
+  status: "coming-soon";
 };
 
 export const experiences: Experience[] = [
-  { slug: "the-unfiltered-you", number: "01", title: "The Unfiltered You", eyebrow: "PERSONALITY", description: "A closer look at your instincts, social energy, and the traits that make you unmistakably you.", duration: "2–3 min", price: 300, currency: "NGN", category: "personality", accent: "violet", status: "available" },
+  { slug: "the-unfiltered-you", number: "01", title: "The Unfiltered You", eyebrow: "PERSONALITY", description: "A closer look at your instincts, social energy, and the traits that make you unmistakably you.", duration: "2–3 min", price: 300, currency: "NGN", category: "personality", accent: "violet", status: "coming-soon" },
   { slug: "your-red-flag-report", number: "02", title: "Your Red Flag Report", eyebrow: "SELF-AWARENESS", description: "Explore your relationship habits, your green flags, and the patterns worth paying attention to.", duration: "2 min", price: 300, currency: "NGN", category: "relationships", accent: "rose", status: "coming-soon" },
   { slug: "main-character-profile", number: "03", title: "Your Main Character Profile", eyebrow: "JUST FOR FUN", description: "Find your story archetype, your signature energy, and the role you'd play in your own movie.", duration: "2 min", price: 200, currency: "NGN", category: "personality", accent: "amber", status: "coming-soon" },
   { slug: "decode-that-text", number: "04", title: "Decode That Text", eyebrow: "COMMUNICATION", description: "Explore the possible tone behind a confusing message and find a reply that sounds like you.", duration: "1–2 min", price: 200, currency: "NGN", category: "relationships", accent: "rose", status: "coming-soon" },

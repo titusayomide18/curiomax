@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyAndRecordFlutterwavePayment } from "@/lib/flutterwave";
+import { markFlutterwavePaymentCancelled, verifyAndRecordFlutterwavePayment } from "@/lib/flutterwave";
 
 export const runtime = "nodejs";
 
@@ -17,6 +17,9 @@ export async function GET(request: NextRequest) {
       destination.searchParams.set("payment", "pending");
     }
   } else {
+    if (status === "cancelled" && reference) {
+      await markFlutterwavePaymentCancelled(reference).catch(() => undefined);
+    }
     destination.searchParams.set("payment", status === "cancelled" ? "cancelled" : "unverified");
   }
   return NextResponse.redirect(destination);

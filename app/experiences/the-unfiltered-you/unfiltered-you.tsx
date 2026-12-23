@@ -20,6 +20,7 @@ export default function UnfilteredYou() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const result = useMemo(() => answers.length === questions.length ? calculateResult(answers) : null, [answers]);
 
   useEffect(() => {
@@ -113,11 +114,7 @@ export default function UnfilteredYou() {
   }
 
   async function deleteMyData() {
-    const confirmed = window.confirm(
-      "Delete your saved answers, free snapshot and any paid report? This cannot be undone."
-    );
-    if (!confirmed) return;
-
+    setShowDeleteConfirm(false);
     setDeleting(true);
     setError("");
     try {
@@ -187,7 +184,7 @@ export default function UnfilteredYou() {
             </button>
             {error && <p role="status" className="privacy-note">{error}</p>}
             <div className="privacy-note">No account needed. Your anonymous session lasts up to 24 hours. Incomplete data is deleted 7 days after expiry; paid assessment data and reports are deleted after 30 days. You can request deletion at any time. <Link href="/privacy">Read our privacy policy</Link>.</div>
-            <button className="assessment-back" type="button" onClick={deleteMyData} disabled={deleting || saving}>{deleting ? "Deleting..." : "Delete my data"}</button>
+            <button className="assessment-back" type="button" onClick={() => setShowDeleteConfirm(true)} disabled={deleting || saving}>{deleting ? "Deleting..." : "Delete my data"}</button>
           </section>
         )}
 
@@ -264,6 +261,46 @@ export default function UnfilteredYou() {
             </div>
           </section>
         )}
+        {showDeleteConfirm && (
+          <div className="delete-dialog-backdrop">
+            <section
+              className="delete-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="delete-dialog-title"
+              aria-describedby="delete-dialog-description"
+            >
+              <div className="delete-dialog-icon"><span aria-hidden="true">!</span></div>
+              <div className="delete-dialog-eyebrow">PRIVACY CONTROL</div>
+              <h2 id="delete-dialog-title">Delete your data?</h2>
+              <p id="delete-dialog-description">
+                This permanently deletes your saved answers, free snapshot and any paid report associated with this session. It cannot be undone.
+              </p>
+              <p className="delete-dialog-footnote">
+                Minimal payment records may still be retained for financial reconciliation and legal obligations.
+              </p>
+              <div className="delete-dialog-actions">
+                <button
+                  className="delete-dialog-cancel"
+                  type="button"
+                  onClick={() => setShowDeleteConfirm(false)}
+                  autoFocus
+                >
+                  Keep my data
+                </button>
+                <button
+                  className="delete-dialog-confirm"
+                  type="button"
+                  onClick={deleteMyData}
+                  disabled={deleting}
+                >
+                  Delete permanently
+                </button>
+              </div>
+            </section>
+          </div>
+        )}
+
         <footer className="assessment-disclaimer">For self-reflection and entertainment. Not a clinical or psychological assessment.</footer>
       </div>
     </main>

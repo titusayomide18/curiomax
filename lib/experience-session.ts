@@ -38,8 +38,8 @@ async function supabaseRequest<T>(path: string, init: RequestInit = {}): Promise
   });
 
   if (!response.ok) {
-    const detail = await response.text();
-    console.error("Supabase request failed", response.status, detail.slice(0, 300));
+    await response.text();
+    console.error("Supabase request failed", response.status);
     throw new Error("The session service is temporarily unavailable.");
   }
 

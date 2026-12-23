@@ -19,7 +19,7 @@ The Unfiltered You is functionally implemented through anonymous sessions, saved
 - [ ] Confirm Flutterwave's current production eligibility, supported customer/payment methods and settlement arrangements for the Nigerian launch. Do not imply payment methods are available until verified in the production account.
 - [ ] Turn the approved refund baseline into clear customer-facing terms, including how customers request help/refunds, the monitored support channel, processing expectations and treatment of pending/unconfirmed payments.
 - [ ] Confirm the legally required operator details for customer-facing policies. Use **MaxFlow Codes** as the operating/brand name while accurately identifying the legal operator wherever required.
-- [ ] Confirm that **maxflowcodes@gmail.com** is accessible, monitored regularly and suitable as the public customer-support/refund contact; then publish it consistently across the site and policies.
+- [x] User confirmed full access to **maxflowcodes@gmail.com** and availability to monitor it; approved as the intended public customer-support/refund contact. Publish it consistently across the site and policies after the final policy wording is approved.
 - [ ] Review and approve the Terms of Service and Privacy Policy for the actual operator, audience, providers, retention, and customer rights. The current privacy page is an implementation draft and does not identify a controller/contact address.
 - [ ] Configure the production domain and NEXT_PUBLIC_APP_URL to the exact HTTPS origin.
 - [ ] Configure production Supabase, Groq and Flutterwave credentials in Vercel. Keep all secrets server-side; never put service-role, Groq or Flutterwave secret keys in NEXT_PUBLIC_* variables.
@@ -55,6 +55,7 @@ The Unfiltered You is functionally implemented through anonymous sessions, saved
 - Payment provider: Flutterwave hosted checkout; current tested integration is sandbox.
 - Approved initial public price: NGN 200. Revisit only using real conversion, provider-fee and AI-cost data.
 - Approved refund-policy baseline: refund a verified payment if the purchased report cannot be delivered after reasonable recovery attempts; refund duplicate successful charges; no blanket change-of-mind refund promise for a successfully delivered digital report, subject to applicable law and statutory rights. Customer-facing wording and operational process remain to be finalized.
+- Customer-support contact selected and access/monitoring confirmed: maxflowcodes@gmail.com.
 - Anonymous sessions; no customer account required.
 - Free snapshot and paid report data retention/deletion are documented in the privacy page and architecture handoff.
 - The report is generated only after server-side payment verification and is persisted for recovery.

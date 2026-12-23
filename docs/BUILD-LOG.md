@@ -3,7 +3,7 @@
 This is the durable project handoff. Update it at the end of every coding session so work can continue in a fresh chat or with another coding assistant.
 
 ## Current milestone
-**Milestone 1 — Initial application foundation (local development and production build verified)**
+**Milestone 2 — The Unfiltered You first playable assessment (implementation committed; local verification pending)**
 - [x] Fresh GitHub repository created.
 - [x] Product strategy and product sequence documented.
 - [x] Architecture and trust boundaries documented.
@@ -18,7 +18,13 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] Run local typecheck (`npm run typecheck`) successfully.
 - [x] Run local lint (`npm run lint`) successfully.
 - [x] Run production build (`npm run build`) successfully; `/` and `/_not-found` prerendered as static content.
-- [ ] Review mobile layout and interactions.
+- [x] Add The Unfiltered You route and 12-question assessment flow.
+- [x] Add deterministic four-dimension scoring and four non-clinical archetype summaries.
+- [x] Show a free snapshot with directional dimension indicators, strengths and a reflection prompt.
+- [x] Link the first experience from the homepage; retain Coming soon status for the other catalogue items.
+- [ ] Pull latest changes into the user's VS Code workspace.
+- [ ] Run typecheck, lint and production build after pulling.
+- [ ] Review desktop/mobile layout and complete a full quiz interaction test.
 - [ ] Deploy to Vercel.
 
 ## Latest local environment observations
@@ -30,6 +36,10 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - Next.js automatically adjusted `tsconfig.json` (set `jsx: react-jsx` and added `.next/dev/types/**/*.ts` to include) and generated a local `AGENTS.md`.
 - Local `git status` on 2026-12-23 showed the branch one commit behind `origin/main`; modified `next-env.d.ts` and `tsconfig.json`; untracked `AGENTS.md`, `package-lock.json`, and `tsconfig.tsbuildinfo`. These local changes have not yet been inspected, synchronized, or committed. Preserve them while syncing.
 - User supplied desktop screenshots of the hero and experience catalogue on 2026-12-23. Visual baseline: dark background, centered hero with lavender/pink gradient headline, top navigation, six visible catalogue cards with coloured orb artwork and “COMING SOON” labels. Screenshots are in the original conversation; this description preserves the review context if the images are not available in a later chat.
+- User confirmed the local repository was synchronized to origin/main and committed local Next.js configuration, generated AGENTS.md, package-lock.json, and .gitignore cache exclusion; user reported a clean working tree.
+- Milestone 2 implementation committed directly to main: `products/unfiltered-you.ts`, `app/experiences/the-unfiltered-you/page.tsx`, `app/experiences/the-unfiltered-you/unfiltered-you.tsx`, plus updates to `app/globals.css`, `app/page.tsx`, and `products/catalog.ts`.
+- The assessment has 12 multiple-choice questions across social energy, decision style, processing style and adaptability. Scoring is deterministic and client-side; a free result snapshot includes one of four reflection archetypes, three strengths, a watch-out and four directional dimension indicators. It explicitly states that it is entertainment/self-reflection, not a clinical assessment. No answers are sent to a server, and no account, database, AI or payment integration is present yet.
+- All new Milestone 2 code is committed on GitHub, but has not yet been run locally. Do not claim the new route compiles or works until the user pulls and tests it.
 
 ## Locked decisions
 - Brand/repository: curioMax / titusayomide18/curiomax.
@@ -64,7 +74,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - app/globals.css
 
 ## Verification status
-The initial dependency installation, development-server startup, HTTP response, desktop visual review, TypeScript typecheck, ESLint run, and production build have passed based on the user's local terminal output and screenshots. Mobile review, interaction testing, and deployment have **not** yet been verified. Do not describe those checks as passed.
+Milestone 1 dependency installation, development-server startup, HTTP response, desktop visual review, TypeScript typecheck, ESLint run, and production build passed based on the user's local terminal output and screenshots. Milestone 2 implementation has been committed remotely but has **not** yet been pulled or locally verified. Mobile review, end-to-end quiz interaction testing, and deployment remain outstanding. Do not describe those checks as passed.
 
 ## Coding-session rules
 1. Inspect the repository before editing.
@@ -77,4 +87,4 @@ The initial dependency installation, development-server startup, HTTP response, 
 8. Update this log with changed files, verification, issues, and the next exact task.
 
 ## Next task
-Safely synchronize the local branch with the one remote build-log commit while preserving local changes. Inspect the generated `AGENTS.md`, `package-lock.json`, and diffs to `next-env.d.ts` / `tsconfig.json`; decide which belong in source control. Then implement the first experience route and reusable quiz flow for **The Unfiltered You**, initially without payments or AI so the interaction and deterministic scoring can be tested independently.
+In VS Code, run `git pull --ff-only` to retrieve Milestone 2. Then run `npm run typecheck`, `npm run lint`, and `npm run build`. Start the dev server and test the full 12-question flow, including back navigation, changing an answer, completing the quiz and retaking it. Fix any reported issues before adding persistence, payment or AI.

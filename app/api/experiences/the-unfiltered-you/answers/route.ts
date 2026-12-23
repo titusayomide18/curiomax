@@ -117,7 +117,12 @@ export async function PUT(request: Request) {
     return NextResponse.json({ ok: true, complete: isComplete }, {
       headers: { "Cache-Control": "no-store" }
     });
-  } catch {
-    return NextResponse.json({ ok: false, error: "We couldn't save your answers. Please try again." }, { status: 503 });
+    } catch (error) {
+      console.error("Unfiltered You answer save failed:", error);
+
+    return NextResponse.json(
+      { ok: false, error: "We couldn't save your answers. Please try again." },
+      { status: 503 }
+    );
   }
 }

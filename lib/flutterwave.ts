@@ -136,6 +136,17 @@ export async function startFlutterwaveCheckout(email: string) {
     }
   }
 
+  const reconciledReport = await readPaidReport(session.id);
+  if (reconciledReport) {
+    throw new Error("Your payment is already confirmed. Refresh your report.");
+  }
+  const reconciledPaidAttempts = await db<PaymentAttempt[]>(
+    `payment_attempts?session_id=eq.${session.id}&product_slug=eq.${PRODUCT_SLUG}&status=eq.paid&select=id&limit=1`
+  );
+  if (reconciledPaidAttempts.length) {
+    throw new Error("A verified payment already exists for this session. Please refresh your report.");
+  }
+
   const reference = `cmx_${randomUUID().replace(/-/g, "")}`;
   const attempts = await db<PaymentAttempt[]>("payment_attempts", {
     method: "POST",

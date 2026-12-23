@@ -3,88 +3,79 @@
 This is the durable project handoff. Update it at the end of every coding session so work can continue in a fresh chat or with another coding assistant.
 
 ## Current milestone
-**Milestone 2 — The Unfiltered You first playable assessment (implementation committed; local verification pending)**
-- [x] Fresh GitHub repository created.
-- [x] Product strategy and product sequence documented.
+**Milestone 2 — The Unfiltered You playable assessment: COMPLETE**
+
+- [x] Fresh GitHub repository and product strategy established.
 - [x] Architecture and trust boundaries documented.
 - [x] Next.js App Router + TypeScript scaffold committed.
-- [x] Responsive dark editorial homepage and experience catalogue committed.
-- [x] Product catalogue separated from page presentation.
+- [x] Responsive dark editorial homepage and modular experience catalogue.
 - [x] Environment-variable template and secret exclusions committed.
-- [x] Dependencies installed locally with npm (367 packages added; audit reported 0 vulnerabilities).
-- [x] Development server started successfully using Next.js 16.5.3.
-- [x] Homepage returned HTTP 200 at /.
-- [x] Desktop visual review completed from user-provided screenshots; hero and experience catalogue render as intended.
-- [x] Run local typecheck (`npm run typecheck`) successfully.
-- [x] Run local lint (`npm run lint`) successfully.
-- [x] Run production build (`npm run build`) successfully; `/` and `/_not-found` prerendered as static content.
-- [x] Add The Unfiltered You route and 12-question assessment flow.
-- [x] Add deterministic four-dimension scoring and four non-clinical archetype summaries.
-- [x] Show a free snapshot with directional dimension indicators, strengths and a reflection prompt.
-- [x] Link the first experience from the homepage; retain Coming soon status for the other catalogue items.
-- [ ] Pull latest changes into the user's VS Code workspace.
-- [ ] Run typecheck, lint and production build after pulling.
-- [ ] Review desktop/mobile layout and complete a full quiz interaction test.
+- [x] Local dependencies installed; development server and homepage verified.
+- [x] Local TypeScript typecheck, ESLint and production build passed for the initial scaffold.
+- [x] The Unfiltered You route and 12-question assessment flow implemented.
+- [x] Four-dimension deterministic scoring and four non-clinical reflection archetypes implemented.
+- [x] Free snapshot includes strengths, directional dimension indicators and a reflection prompt.
+- [x] First experience linked from homepage; remaining catalogue items remain Coming soon.
+- [x] User revised `products/unfiltered-you.ts` and reports that `npm run build` now passes.
+- [x] User reports the complete experience has been tested and works correctly, including the assessment flow.
+- [ ] Confirm the latest GitHub changes are pulled into the local workspace if not already done.
+- [ ] Review the experience on mobile and desktop at final responsive sizes.
 - [ ] Deploy to Vercel.
 
-## Latest local environment observations
-- User is developing in VS Code on Windows / PowerShell.
-- Project path used: `C:\Users\ayomi\Documents\Code Projects\curioMax\curiomax`.
-- `npm install` completed successfully. npm reported 0 vulnerabilities. It emitted a deprecation warning for eslint 9.39.5; this did not block installation or startup.
-- `npm run dev` started successfully at `http://localhost:3000`; Next.js reported version 16.5.3 (Turbopack), ready in 704ms.
-- First request: `GET / 200`.
-- Next.js automatically adjusted `tsconfig.json` (set `jsx: react-jsx` and added `.next/dev/types/**/*.ts` to include) and generated a local `AGENTS.md`.
-- Local `git status` on 2026-12-23 showed the branch one commit behind `origin/main`; modified `next-env.d.ts` and `tsconfig.json`; untracked `AGENTS.md`, `package-lock.json`, and `tsconfig.tsbuildinfo`. These local changes have not yet been inspected, synchronized, or committed. Preserve them while syncing.
-- User supplied desktop screenshots of the hero and experience catalogue on 2026-12-23. Visual baseline: dark background, centered hero with lavender/pink gradient headline, top navigation, six visible catalogue cards with coloured orb artwork and “COMING SOON” labels. Screenshots are in the original conversation; this description preserves the review context if the images are not available in a later chat.
-- User confirmed the local repository was synchronized to origin/main and committed local Next.js configuration, generated AGENTS.md, package-lock.json, and .gitignore cache exclusion; user reported a clean working tree.
-- Milestone 2 implementation committed directly to main: `products/unfiltered-you.ts`, `app/experiences/the-unfiltered-you/page.tsx`, `app/experiences/the-unfiltered-you/unfiltered-you.tsx`, plus updates to `app/globals.css`, `app/page.tsx`, and `products/catalog.ts`.
-- The assessment has 12 multiple-choice questions across social energy, decision style, processing style and adaptability. Scoring is deterministic and client-side; a free result snapshot includes one of four reflection archetypes, three strengths, a watch-out and four directional dimension indicators. It explicitly states that it is entertainment/self-reflection, not a clinical assessment. No answers are sent to a server, and no account, database, AI or payment integration is present yet.
-- All new Milestone 2 code is committed on GitHub, but has not yet been run locally. Do not claim the new route compiles or works until the user pulls and tests it.
+## Latest user-confirmed status
+On 2026-12-23, the user confirmed that they made changes to `products/unfiltered-you.ts`, fixed the production build, and tested the experience successfully. The current GitHub version of that file was inspected during handoff maintenance. Treat the current `main` branch as the source of truth. Do not revert the user's revised questions, archetype copy, or scoring implementation.
 
-## Locked decisions
+The user works in VS Code on Windows / PowerShell. Project path:
+`C:\Users\ayomi\Documents\Code Projects\curioMax\curiomax`.
+
+## Product and technical decisions
 - Brand/repository: curioMax / titusayomide18/curiomax.
 - Audience: global.
-- Primary appeal: viral entertainment and curiosity.
-- Monetization: low-cost one-time purchase per experience.
-- Flow: complete first; then honest unlock offer; verify payment before full report.
-- Accounts: not required for initial anonymous flow.
-- Isolation: independent server-managed session per browser/device.
-- AI: hybrid; deterministic scoring plus server-side AI report writing where useful.
-- Initial AI candidate: Groq; verify model availability and limits at implementation time.
-- API keys: separate per-product key references where practical for attribution/revocation; do not assume separate keys provide separate rate limits.
-- Payments: Flutterwave, verified server-side.
+- Positioning: polished, curiosity-driven, shareable digital experiences; AI is an implementation detail.
+- Commercial model: low-cost one-time purchase per experience. Catalogue NGN prices are placeholders, not final international pricing.
+- Funnel: complete experience first, then show a clear unlock offer; verify payment server-side before releasing a paid report.
+- Accounts: no forced account creation in the initial anonymous flow.
+- Isolation: each browser/device receives its own independent server-managed session; no invasive fingerprinting.
+- AI: hybrid approach. Deterministic scoring for structured assessments; AI for useful narrative and personalization.
+- AI keys: separate per-product key references can help attribution and revocation, but do not guarantee independent provider rate limits. Keep keys server-side and enforce application-level quotas/backpressure.
+- Payments: Flutterwave is the current candidate; verify current API and webhook documentation before integration.
 - Hosting: Vercel.
 - Database: Supabase.
+- First experience: The Unfiltered You, an entertainment/self-reflection snapshot, not a clinical or validated psychological assessment.
+- Product roadmap is in `docs/PRODUCT-STRATEGY.md`; architecture and security boundaries are in `docs/ARCHITECTURE.md`.
 
-## Files added in initial scaffold
-- README.md
-- docs/PRODUCT-STRATEGY.md
-- docs/ARCHITECTURE.md
-- docs/BUILD-LOG.md
-- .gitignore
-- .env.example
-- package.json
-- tsconfig.json
-- postcss.config.mjs
-- eslint.config.mjs
-- next-env.d.ts
-- products/catalog.ts
-- app/layout.tsx
-- app/page.tsx
-- app/globals.css
+## Current implementation boundaries
+The Unfiltered You assessment currently runs client-side and produces a free deterministic snapshot. It does not yet persist answers, create anonymous server sessions, call an AI provider, accept payment, or generate a paid report. The UI transparently states that extended reports and payment are not available yet. Do not imply those integrations exist.
 
-## Verification status
-Milestone 1 dependency installation, development-server startup, HTTP response, desktop visual review, TypeScript typecheck, ESLint run, and production build passed based on the user's local terminal output and screenshots. Milestone 2 implementation has been committed remotely but has **not** yet been pulled or locally verified. Mobile review, end-to-end quiz interaction testing, and deployment remain outstanding. Do not describe those checks as passed.
+## Key files
+- `products/catalog.ts` — catalogue metadata and starter prices.
+- `products/unfiltered-you.ts` — questions, dimensions, deterministic scoring and archetype copy.
+- `app/experiences/the-unfiltered-you/page.tsx` — route metadata and page entry.
+- `app/experiences/the-unfiltered-you/unfiltered-you.tsx` — client-side assessment flow and result UI.
+- `app/page.tsx` — homepage and catalogue.
+- `app/globals.css` — global and experience styling.
+- `docs/PRODUCT-STRATEGY.md` — product positioning, monetization and roadmap.
+- `docs/ARCHITECTURE.md` — sessions, AI, payment and data architecture.
+- `docs/BUILD-LOG.md` — this handoff.
 
 ## Coding-session rules
-1. Inspect the repository before editing.
-2. Read this file and ARCHITECTURE.md first.
+1. Inspect the current repository before editing; never assume old chat context is more current than GitHub.
+2. Read this file, `docs/PRODUCT-STRATEGY.md`, and `docs/ARCHITECTURE.md` before significant implementation.
 3. Work in small, coherent milestones.
-4. Do not overwrite user changes without inspecting them.
-5. Run lint/typecheck/build where available; report exactly what was and was not tested.
-6. Never claim a deployment or integration succeeded without verification.
-7. Keep secrets out of source control.
-8. Update this log with changed files, verification, issues, and the next exact task.
+4. Preserve user changes; inspect diffs before overwriting files.
+5. Run lint, typecheck and production build where available. Distinguish user-reported verification from checks independently run.
+6. Never claim deployment or integration succeeded without verification.
+7. Keep secrets out of source control and client bundles.
+8. Update this log at the end of every milestone with changed files, decisions, verification, known issues and the next exact task.
+9. Keep user instructions practical and sequential for Windows PowerShell / VS Code.
 
-## Next task
-In VS Code, run `git pull --ff-only` to retrieve Milestone 2. Then run `npm run typecheck`, `npm run lint`, and `npm run build`. Start the dev server and test the full 12-question flow, including back navigation, changing an answer, completing the quiz and retaking it. Fix any reported issues before adding persistence, payment or AI.
+## Next milestone — turn the free snapshot into a complete paid product
+Before implementing backend integrations, define and review the paid deliverable for The Unfiltered You:
+- What the buyer receives beyond the free snapshot.
+- The report structure, level of specificity and useful recommendations.
+- How answers and deterministic dimension scores feed the report.
+- What AI may interpret or write, and what must remain deterministic.
+- Price/currency presentation for a global audience.
+- What data must be retained, for how long, and how users can discard it.
+
+Then implement the paid journey in separate testable slices: anonymous session and answer persistence, unlock/checkout creation, verified payment/webhooks, paid report generation, and report retrieval. Keep the first release narrow and secure; do not integrate all providers in one untestable jump.

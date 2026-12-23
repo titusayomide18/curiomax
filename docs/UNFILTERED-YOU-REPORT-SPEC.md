@@ -1,6 +1,6 @@
 # The Unfiltered You — Paid Report Specification
 
-**Status:** Draft for product review  
+**Status:** Implementation baseline; pricing and retention decisions remain open  
 **Milestone:** 3A — paid deliverable definition  
 **Product slug:** `the-unfiltered-you`
 

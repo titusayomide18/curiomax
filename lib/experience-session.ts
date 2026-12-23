@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 
 const COOKIE_NAME = "cmx_experience_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24;
-const SESSION_COOKIE_TTL_SECONDS = 60 * 60 * 24 * 31;
+const SESSION_COOKIE_TTL_SECONDS = 60 * 60 * 24 * 32;
 
 type SessionRow = {
   id: string;

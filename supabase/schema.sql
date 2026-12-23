@@ -238,3 +238,96 @@ revoke all on function public.claim_paid_report_generation(uuid, timestamptz)
   from public, anon, authenticated;
 grant execute on function public.claim_paid_report_generation(uuid, timestamptz)
   to service_role;
+
+-- Distributed API rate limiting. Bucket keys are HMAC-SHA256 digests generated
+-- by the server; raw IP addresses and session IDs are never stored here.
+create table if not exists public.rate_limit_buckets (
+  bucket_key text primary key
+    check (bucket_key ~ '^[0-9a-f]{64}$'),
+  window_started_at timestamptz not null,
+  request_count integer not null check (request_count > 0),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists rate_limit_buckets_updated_idx
+  on public.rate_limit_buckets (updated_at);
+
+alter table public.rate_limit_buckets enable row level security;
+revoke all on table public.rate_limit_buckets from public, anon, authenticated;
+grant select, insert, update, delete
+  on table public.rate_limit_buckets to service_role;
+
+-- Atomic fixed-window counter. The upsert serializes concurrent requests for
+-- one bucket. Only the trusted server role may invoke this RPC.
+create or replace function public.check_rate_limit(
+  p_bucket_key text,
+  p_limit integer,
+  p_window_seconds integer
+)
+returns table (
+  allowed boolean,
+  retry_after_seconds integer,
+  current_count integer
+)
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_now timestamptz := pg_catalog.clock_timestamp();
+  v_started timestamptz;
+  v_count integer;
+begin
+  if p_bucket_key !~ '^[0-9a-f]{64}$'
+    or p_limit < 1 or p_limit > 10000
+    or p_window_seconds < 1 or p_window_seconds > 86400 then
+    raise exception 'Invalid rate limit arguments';
+  end if;
+
+  insert into public.rate_limit_buckets as bucket (
+    bucket_key, window_started_at, request_count, updated_at
+  )
+  values (p_bucket_key, v_now, 1, v_now)
+  on conflict (bucket_key) do update
+  set
+    window_started_at = case
+      when bucket.window_started_at
+        + pg_catalog.make_interval(secs => p_window_seconds) <= v_now
+      then v_now
+      else bucket.window_started_at
+    end,
+    request_count = case
+      when bucket.window_started_at
+        + pg_catalog.make_interval(secs => p_window_seconds) <= v_now
+      then 1
+      else bucket.request_count + 1
+    end,
+    updated_at = v_now
+  returning bucket.window_started_at, bucket.request_count
+  into v_started, v_count;
+
+  -- Opportunistic cleanup keeps expired rate-limit state bounded without a
+  -- scheduled job. Only HMAC digests are present in this table.
+  if pg_catalog.random() < 0.01 then
+    delete from public.rate_limit_buckets
+    where updated_at < v_now - interval '48 hours';
+  end if;
+
+  return query
+  select
+    v_count <= p_limit,
+    greatest(
+      1,
+      pg_catalog.ceil(pg_catalog.date_part(
+        'epoch',
+        v_started + pg_catalog.make_interval(secs => p_window_seconds) - v_now
+      ))::integer
+    ),
+    v_count;
+end;
+$$;
+
+revoke all on function public.check_rate_limit(text, integer, integer)
+  from public, anon, authenticated;
+grant execute on function public.check_rate_limit(text, integer, integer)
+  to service_role;

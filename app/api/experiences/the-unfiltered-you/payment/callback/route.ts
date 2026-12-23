@@ -34,7 +34,10 @@ export async function GET(request: NextRequest) {
     }
   } else {
     if (status === "cancelled" && reference && /^cmx_[a-f0-9]{32}$/.test(reference)) {
-      await markFlutterwavePaymentCancelled(reference).catch(() => undefined);
+      const session = await getExperienceSession("the-unfiltered-you").catch(() => null);
+      if (session) {
+        await markFlutterwavePaymentCancelled(reference, session.id).catch(() => undefined);
+      }
     }
     destination.searchParams.set("payment", status === "cancelled" ? "cancelled" : "unverified");
   }

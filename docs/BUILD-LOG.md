@@ -53,6 +53,14 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [ ] User to pull latest main and run typecheck, lint and production build.
 - [ ] Run local browser/API smoke tests, including one deliberate rate-limit rejection and oversized-body rejection.
 
+**Milestone 3F implementation commits**
+- `5087609` — add distributed rate limiter and bounded JSON reader.
+- `255b322`, `19983c3`, `2d54996` — protect session, answer and checkout endpoints.
+- `09fd055`, `2a8f3ee`, `c262338` — protect report, webhook and callback routes.
+- `54e79a3` — add rate-limit table and atomic RPC to schema source.
+- `47cdef1`, `4e057f9`, `d22aa09` — validate client IP headers and bind payment callback updates to session ownership.
+- `21684c9`, `280e150`, `3005bfe` — document architecture and handoff updates.
+
 **Next after Milestone 3F verification**
 
 1. Review remaining callback/payment edge cases and logging.

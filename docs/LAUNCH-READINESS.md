@@ -12,7 +12,7 @@ The Unfiltered You is functionally implemented through anonymous sessions, saved
 
 ## P0 — Must resolve before enabling live payments
 
-- [ ] Confirm the launch price and currency. The current NGN 300 catalogue value is explicitly a sandbox placeholder, not an approved retail price.
+- [x] Approve the initial Nigeria launch price: NGN 200. The catalogue now uses this amount; verify the displayed amount and currency in the controlled production smoke test.
 - [ ] Confirm which countries/currencies are actually supported at launch. Do not advertise global payment availability based only on a global brand ambition.
 - [ ] Approve the refund/cancellation policy, including what happens when payment succeeds but report generation is delayed or repeatedly fails.
 - [ ] Provide the operating/business name and a monitored customer-support contact. Publish the contact method in the appropriate customer-facing policies.
@@ -46,7 +46,7 @@ The Unfiltered You is functionally implemented through anonymous sessions, saved
 
 - First experience: The Unfiltered You; 12 questions and a non-clinical self-reflection snapshot.
 - Payment provider: Flutterwave hosted checkout; current tested integration is sandbox.
-- Current catalogue amount: NGN 300, placeholder only.
+- Approved initial public price: NGN 200 (NGN). This is the launch price decision; revisit only using real conversion, provider-fee and AI-cost data.
 - Anonymous sessions; no customer account required.
 - Free snapshot and paid report data retention/deletion are documented in the privacy page and architecture handoff.
 - The report is generated only after server-side payment verification and is persisted for recovery.
@@ -56,7 +56,6 @@ The Unfiltered You is functionally implemented through anonymous sessions, saved
 
 Engineering can prepare the deployment and test process, but must not invent these business choices:
 
-1. Approved launch price and supported payment currencies/countries.
+1. Supported payment currencies/countries and whether the first launch is Nigeria-only.
 2. Legal/operator name and customer-support contact.
 3. Refund/cancellation policy and report-failure remedy.
-4. Whether the first launch is Nigeria-only or supports a defined set of international markets.

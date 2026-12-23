@@ -28,6 +28,7 @@ export default function PrivacyPage() {
           <ul>
             <li>Anonymous sessions remain active for up to 24 hours.</li>
             <li>Incomplete sessions and answers are deleted 7 days after session expiry.</li>
+            <li>After a verified purchase, the paid report remains accessible for up to 30 days.</li>
             <li>Paid assessment answers and report content are deleted 30 days after verified payment.</li>
             <li>Payment transaction records may be retained separately for financial reconciliation, fraud prevention and legal or accounting obligations. After the 30-day report period, we remove the session association, checkout URL and customer email from the retained payment record where applicable.</li>
           </ul>

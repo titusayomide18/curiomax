@@ -119,9 +119,9 @@ This is the durable project handoff. Update it at the end of every coding sessio
 
 ## Milestone 3I — privacy retention and customer data deletion
 - Added the `/privacy` policy page and visible retention notice on The Unfiltered You.
-- Added a session-cookie-authenticated DELETE endpoint and **Delete my data** controls. Deletion removes assessment answers, free snapshot and paid report, clears the anonymous cookie, and scrubs customer email/checkout URL from retained paid transaction records.
+- Added a session-cookie-authenticated DELETE endpoint and **Delete my data** controls. A service-role-only, security-invoker RPC atomically removes assessment answers, free snapshot and paid report, clears the anonymous cookie, and scrubs customer email/checkout URL from retained paid transaction records.
 - Payment-integrity guard: before deletion, pending Flutterwave attempts are verified; active checkout links are disabled and checked again. If provider state remains pending or ambiguous, deletion is safely deferred rather than risking an orphaned charge.
 - Updated the payment-attempt session foreign key to `ON DELETE SET NULL`, preserving verified transaction evidence after assessment deletion.
 - Enabled Supabase Cron with daily jobs: scrub paid email/checkout metadata after 30 days, remove stale non-paid attempts after 37 days, and delete unpaid expired sessions after 7 days or paid session data after 30 days from verified payment.
 - Verified the three scheduled jobs are present in `cron.job`, and confirmed the payment-attempt session foreign key is nullable with `ON DELETE SET NULL`.
-- Pending local verification: typecheck, lint, production build, and end-to-end customer deletion test before marking this milestone complete.
+- Supabase transaction regression test passed: assessment responses and paid reports cascade away while verified transaction evidence survives with session/email/checkout metadata removed. The three scheduled jobs and `ON DELETE SET NULL` relationship were also verified. Pending local typecheck, lint, production build, and browser-level deletion/payment-conflict test.

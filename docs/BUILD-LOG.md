@@ -3,14 +3,17 @@
 This is the durable project handoff. Update it at the end of every coding session so work can continue in a fresh chat or with another coding assistant.
 
 ## Current milestone
-**Milestone 0 — Repository and product definition**
+**Milestone 1 — Initial application foundation (scaffold committed; local verification pending)**
 - [x] Fresh GitHub repository created.
-- [x] Product strategy documented.
+- [x] Product strategy and product sequence documented.
 - [x] Architecture and trust boundaries documented.
-- [ ] Next.js application scaffold.
-- [ ] Responsive homepage and experience catalogue.
-- [ ] Local build verification.
-- [ ] Deployment.
+- [x] Next.js App Router + TypeScript scaffold committed.
+- [x] Responsive dark editorial homepage and experience catalogue committed.
+- [x] Product catalogue separated from page presentation.
+- [x] Environment-variable template and secret exclusions committed.
+- [ ] Install dependencies and run local typecheck/lint/build.
+- [ ] Review visual result in desktop and mobile browsers.
+- [ ] Deploy to Vercel.
 
 ## Locked decisions
 - Brand/repository: curioMax / titusayomide18/curiomax.
@@ -27,6 +30,26 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - Hosting: Vercel.
 - Database: Supabase.
 
+## Files added
+- README.md
+- docs/PRODUCT-STRATEGY.md
+- docs/ARCHITECTURE.md
+- docs/BUILD-LOG.md
+- .gitignore
+- .env.example
+- package.json
+- tsconfig.json
+- postcss.config.mjs
+- eslint.config.mjs
+- next-env.d.ts
+- products/catalog.ts
+- app/layout.tsx
+- app/page.tsx
+- app/globals.css
+
+## Verification status
+The files have been committed to GitHub. A local dependency install, typecheck, lint, production build, browser review, and deployment have **not** yet been run. Do not describe the app as tested or deployed until those checks pass.
+
 ## Coding-session rules
 1. Inspect the repository before editing.
 2. Read this file and ARCHITECTURE.md first.
@@ -37,8 +60,5 @@ This is the durable project handoff. Update it at the end of every coding sessio
 7. Keep secrets out of source control.
 8. Update this log with changed files, verification, issues, and the next exact task.
 
-## Current state
-Repository was initially empty. README and product/architecture/handoff documentation have been committed. No API credentials are configured. No payment or database integration is active.
-
 ## Next task
-Implement the Next.js + TypeScript + Tailwind app shell and first polished homepage/catalogue. Keep product data separate so new experiences can be added without rewriting the homepage.
+User clones/pulls the repository and runs npm install, then npm run dev. Review the initial UI and fix any install, type, lint, or build errors. Next implement the first experience route and reusable quiz flow, initially without payments or AI so the interaction can be tested deterministically.

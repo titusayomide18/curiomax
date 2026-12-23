@@ -417,6 +417,47 @@ export async function getPaidReportAnswers(sessionId: string) {
 }
 
 
+export async function prepareSessionForDataDeletion(sessionId: string) {
+  const pending = await db<Array<{
+    id: string;
+    provider_reference: string;
+    checkout_url: string | null;
+  }>>(
+    `payment_attempts?session_id=eq.${encodeURIComponent(sessionId)}&status=eq.pending&select=id,provider_reference,checkout_url&limit=10`
+  );
+
+  for (const attempt of pending) {
+    const firstCheck = await verifyFlutterwavePaymentByReference(
+      attempt.provider_reference,
+      sessionId
+    );
+
+    if (firstCheck.status === "verified" ||
+      firstCheck.status === "failed" ||
+      firstCheck.status === "cancelled") continue;
+
+    if (!attempt.checkout_url) {
+      throw new CheckoutConflictError(
+        "A checkout is still being reconciled. Please wait a little and try deleting your data again."
+      );
+    }
+
+    // Close the hosted link before allowing deletion. Re-verify after closure
+    // to catch a payment that completed while the checkout was being closed.
+    await disableFlutterwavePaymentLink(attempt.checkout_url);
+    const finalCheck = await verifyFlutterwavePaymentByReference(
+      attempt.provider_reference,
+      sessionId
+    );
+
+    if (finalCheck.status === "pending") {
+      throw new CheckoutConflictError(
+        "A payment is still processing. Your data has not been deleted; please try again shortly."
+      );
+    }
+  }
+}
+
 export async function markFlutterwavePaymentCancelled(reference: string, sessionId: string) {
   await db(
     `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&session_id=eq.${encodeURIComponent(sessionId)}&status=eq.pending`,

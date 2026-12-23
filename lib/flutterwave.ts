@@ -194,7 +194,7 @@ export async function startFlutterwaveCheckout(email: string) {
     // A timeout or lost response is ambiguous: Flutterwave may have created
     // the hosted checkout. Keep this attempt pending so a retry cannot create
     // a second reference/charge. Reconcile it by tx_ref before replacing it.
-    console.error("Flutterwave checkout creation did not complete", "attempt", attempt.id);
+    console.error("Flutterwave checkout creation did not complete");
     throw error;
   }
 }

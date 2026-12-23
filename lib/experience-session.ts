@@ -101,6 +101,18 @@ export async function getExperienceSession(productSlug: string) {
   return rows[0] ?? null;
 }
 
+export async function getExperienceSessionForDataDeletion() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(COOKIE_NAME)?.value;
+  if (!token) return null;
+
+  const tokenHash = hashToken(token);
+  const rows = await supabaseRequest<SessionRow[]>(
+    `experience_sessions?token_hash=eq.${encodeURIComponent("\\x" + tokenHash)}&product_slug=eq.the-unfiltered-you&status=in.(active,revoked)&select=id,product_slug,status,expires_at&limit=1`
+  );
+  return rows[0] ?? null;
+}
+
 export async function deleteExperienceSessionData() {
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;

@@ -80,3 +80,26 @@
 .card-title-link{display:flex;align-items:center;gap:7px}
 .card-title-link:hover{color:#d8c9ff}
 @media(max-width:540px){.assessment-nav{height:66px}.assessment-nav-label{font-size:8px}.assessment-wrap{padding-top:38px}.assessment-heading{margin-bottom:26px}.assessment-panel{border-radius:18px}.question-footer{margin-top:20px}.answer-option{padding:13px 12px;font-size:11px}.result-actions{align-items:stretch;flex-direction:column}.result-actions>*{justify-content:center}.dimension-labels{font-size:9px}}
+
+
+.unlock-card, .paid-report {
+  margin-top: 1.25rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid rgba(190, 170, 255, .2);
+  border-radius: 1.25rem;
+  background: linear-gradient(145deg, rgba(125, 91, 190, .12), rgba(255,255,255,.025));
+}
+.unlock-card h3, .paid-report h2 { margin: .6rem 0; }
+.unlock-card > p, .paid-report p { color: var(--muted, #aaa); line-height: 1.7; }
+.unlock-label { display: block; margin: 1.25rem 0 .5rem; font-size: .85rem; }
+.unlock-input {
+  display: block; width: 100%; min-height: 3.1rem; padding: .8rem 1rem;
+  color: inherit; background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.16); border-radius: .75rem;
+}
+.unlock-button { width: 100%; justify-content: center; margin-top: .85rem; }
+.unlock-trust { display: flex; align-items: center; gap: .45rem; margin-top: .85rem; color: var(--muted, #aaa); font-size: .78rem; line-height: 1.5; }
+.paid-report section { padding: 1.25rem 0; border-top: 1px solid rgba(255,255,255,.1); }
+.paid-report section h3 { margin: 0 0 .65rem; }
+.paid-report article { padding: .75rem 0; }
+.paid-report article h4 { margin: .25rem 0; }

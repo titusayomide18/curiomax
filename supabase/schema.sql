@@ -129,3 +129,12 @@ grant select, insert, update, delete
   on table public.payment_attempts to service_role;
 grant select, insert, update, delete
   on table public.paid_reports to service_role;
+
+
+-- Checkout metadata and duplicate pending-attempt protection.
+alter table public.payment_attempts
+  add column if not exists customer_email text;
+alter table public.payment_attempts
+  add column if not exists checkout_url text;
+create unique index if not exists payment_attempts_one_pending_per_session_idx
+  on public.payment_attempts (session_id) where status = 'pending';

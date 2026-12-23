@@ -28,7 +28,7 @@
 - Product configuration selects provider/model and a dedicated key reference.
 - Separate keys help attribution and revocation but do not guarantee independent provider/model rate limits. Enforce per-product application quotas and global backpressure.
 - Use deterministic TypeScript scoring for quizzes; use AI for language generation and nuanced interpretation.
-- Validate model output against a schema.
+- Generate the Unfiltered You report with Groq structured JSON output using a model that supports strict JSON Schema; validate output again in application code.\n- Keep model ID configurable server-side; current default is `openai/gpt-oss-120b`.
 - Set token limits, timeouts, retries with backoff, and generation idempotency.
 - Do not generate expensive full reports before verified payment unless justified.
 

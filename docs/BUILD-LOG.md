@@ -39,14 +39,28 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] User ran `npm run typecheck`, `npm run lint` and `npm run build`; all passed.
 - [x] User confirmed the existing completed report loads successfully from the stored entitlement.
 
-**Next milestone — Pre-launch hardening and product readiness.**
+**Milestone 3F — Distributed API abuse protection: IMPLEMENTED; LOCAL VERIFICATION PENDING.**
 
-1. Add abuse protection and bounded request handling to public endpoints, including session creation, answer writes, checkout initiation and report generation.
-2. Review webhook/callback edge cases and ensure operational logs never contain secrets, raw session tokens, answers, report content or customer email.
-3. Decide retention/deletion, production price/currency, refund and support terms; these remain unresolved and must not be assumed.
-4. Reconcile catalogue status and customer-facing availability copy.
-5. Configure Vercel production environment and Flutterwave webhook; run sandbox production-deployment smoke tests before considering live payments.
-6. Complete mobile/desktop QA and a final purchase-to-report walkthrough.
+- [x] Added an atomic Postgres fixed-window rate limiter shared across serverless instances.
+- [x] Rate-limit bucket keys are HMAC digests; raw IP addresses and session IDs are not stored.
+- [x] Added IP and anonymous-session limits for session creation, answer reads/writes, checkout, report reads/generation and payment callbacks.
+- [x] Protected routes fail closed if the rate-limit service is unavailable or a trusted production client IP cannot be identified.
+- [x] Added streamed request-body byte limits for checkout, answer updates and signed Flutterwave webhooks.
+- [x] Kept Flutterwave webhooks exempt from IP limits so provider retries are not blocked; signature verification and provider-side transaction verification remain mandatory.
+- [x] Added opportunistic cleanup of rate-limit state older than 48 hours.
+- [x] Applied the Supabase migration and verified the atomic counter allows requests up to the configured threshold, rejects the next request and returns a retry interval.
+- [ ] User to pull latest main and run typecheck, lint and production build.
+- [ ] Run local browser/API smoke tests, including one deliberate rate-limit rejection and oversized-body rejection.
+
+**Next after Milestone 3F verification**
+
+1. Review remaining callback/payment edge cases and logging.
+2. Decide retention/deletion, production price/currency, refund and support terms.
+3. Reconcile catalogue status and customer-facing availability copy.
+4. Configure Vercel production environment and Flutterwave webhook; run sandbox deployment smoke tests.
+5. Complete mobile/desktop QA and a final purchase-to-report walkthrough.
+
+
 
 **Milestone 3E commits**
 - `d1f3783` — payment entitlement idempotency and report generation lease logic.

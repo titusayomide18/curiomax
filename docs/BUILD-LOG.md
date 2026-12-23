@@ -3,17 +3,17 @@
 This is the durable project handoff. Update it at the end of every coding session so work can continue in a fresh chat or with another coding assistant.
 
 ## Current milestone
-**Milestone 3B — Anonymous sessions and answer persistence: DESIGN DRAFT COMPLETE; database setup blocked on dedicated project**
+**Milestone 3B — Anonymous sessions and answer persistence: IMPLEMENTED; local verification pending**
 
 - [x] Inspected the current repository and the latest assessment/product contracts.
-- [x] Checked the connected Supabase account; no project named curioMax exists. Other projects were left untouched.
+- [x] Created dedicated `curioMax` Supabase project in `titusayomide18's Org` on the Free plan (London / `eu-west-2`); paused `locallobby` with user approval to free the project slot.
 - [x] Reviewed current Supabase anonymous-auth, SSR, RLS and security guidance. Chose application-managed opaque sessions rather than Supabase anonymous Auth users to preserve the existing HTTP-only-cookie architecture.
 - [x] Added `docs/SESSION-PERSISTENCE-DESIGN.md`.
 - [x] Added reviewable SQL draft at `supabase/schema.sql`.
-- [ ] Create/connect a dedicated curioMax Supabase project; obtain user direction because project creation may incur charges and requires an organization choice.
-- [ ] Apply schema to that project and verify tables, grants and RLS.
-- [ ] Add server-only Supabase client, opaque cookie/session helpers, and answer persistence route.
-- [ ] Add tests for session isolation, expiry, answer validation and unauthorized access.
+- [x] Applied `supabase/schema.sql`; verified both tables, RLS and role privileges.
+- [x] Added server-only REST helper, opaque cookie/session creation route, answer GET/PUT routes and client-side save/restore integration.
+- [ ] Configure local and Vercel `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
+- [ ] Run lint, typecheck, production build and end-to-end tests for session isolation, expiry, answer validation and unauthorized access.
 
 ## Latest Milestone 3B notes
 - The session token is 256-bit random data; only its SHA-256 digest is stored in Postgres.
@@ -21,7 +21,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - Session and answer tables have RLS enabled and no Data API privileges for `anon` or `authenticated`; trusted server access uses the server-only service role.
 - One response row per session stores the validated answer map and deterministic result snapshot.
 - Session expiry/retention duration remains configurable and is not hard-coded until the user approves a retention policy.
-- No Supabase project was created and no live database was modified.
+- The dedicated Supabase project is live; schema is applied and access controls were verified. `locallobby` is paused; `homfort-dev` was not modified.
 
 ## Previous milestone
 **Milestone 2 — The Unfiltered You playable assessment: COMPLETE**
@@ -66,7 +66,7 @@ The user works in VS Code on Windows / PowerShell. Project path:
 - Product roadmap is in `docs/PRODUCT-STRATEGY.md`; architecture and security boundaries are in `docs/ARCHITECTURE.md`.
 
 ## Current implementation boundaries
-The Unfiltered You assessment currently runs client-side and produces a free deterministic snapshot. It does not yet persist answers, create anonymous server sessions, call an AI provider, accept payment, or generate a paid report. The UI transparently states that extended reports and payment are not available yet. Do not imply those integrations exist.
+The Unfiltered You assessment now creates an anonymous server-managed session and persists validated answers plus the deterministic result snapshot. It does not yet call an AI provider, accept payment, or generate a paid report. The UI transparently states that extended reports and payment are not available yet. Do not imply those integrations exist.
 
 ## Key files
 - `products/catalog.ts` — catalogue metadata and starter prices.

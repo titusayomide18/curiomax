@@ -43,8 +43,15 @@ async function supabaseRequest<T>(path: string, init: RequestInit = {}): Promise
     throw new Error("The session service is temporarily unavailable.");
   }
 
-  if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
+  const responseBody = await response.text();
+  if (!responseBody) return undefined as T;
+
+  try {
+    return JSON.parse(responseBody) as T;
+  } catch {
+    console.error("Supabase returned an invalid JSON response", response.status);
+    throw new Error("The session service returned an invalid response.");
+  }
 }
 
 function hashToken(token: string) {

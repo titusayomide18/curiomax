@@ -15,10 +15,10 @@ A global collection of interactive, AI-assisted micro-experiences. Each experien
 
 - Next.js + TypeScript
 - Tailwind CSS + custom CSS
-- Supabase (planned database and server-side session persistence)
-- Groq (planned server-side AI inference)
-- Flutterwave (planned one-time payments)
-- Vercel (planned deployment)
+- Supabase for anonymous sessions, answer persistence, paid-report entitlements and retention jobs
+- Groq for server-side structured report generation
+- Flutterwave hosted checkout with server-side transaction verification (sandbox integration currently tested)
+- Vercel as the deployment target
 
 ## Run locally
 
@@ -41,6 +41,7 @@ For PowerShell, the copy command above works. On macOS/Linux use: `cp .env.examp
 - [Product strategy](docs/PRODUCT-STRATEGY.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Build log and handoff](docs/BUILD-LOG.md)
+- [Launch readiness checklist](docs/LAUNCH-READINESS.md)
 - [Environment variables](.env.example)
 
 Read docs/BUILD-LOG.md first when continuing work in a new chat or with another coding assistant.

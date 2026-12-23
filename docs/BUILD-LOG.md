@@ -3,7 +3,7 @@
 This is the durable project handoff. Update it at the end of every coding session so work can continue in a fresh chat or with another coding assistant.
 
 ## Current milestone
-**Milestone 1 — Initial application foundation (scaffold committed; local verification pending)**
+**Milestone 1 — Initial application foundation (local development server verified)**
 - [x] Fresh GitHub repository created.
 - [x] Product strategy and product sequence documented.
 - [x] Architecture and trust boundaries documented.
@@ -11,9 +11,22 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] Responsive dark editorial homepage and experience catalogue committed.
 - [x] Product catalogue separated from page presentation.
 - [x] Environment-variable template and secret exclusions committed.
-- [ ] Install dependencies and run local typecheck/lint/build.
-- [ ] Review visual result in desktop and mobile browsers.
+- [x] Dependencies installed locally with npm (367 packages added; audit reported 0 vulnerabilities).
+- [x] Development server started successfully using Next.js 16.5.3.
+- [x] Homepage returned HTTP 200 at /.
+- [x] Desktop visual review completed from user-provided screenshots; hero and experience catalogue render as intended.
+- [ ] Run local typecheck, lint, and production build.
+- [ ] Review mobile layout and interactions.
 - [ ] Deploy to Vercel.
+
+## Latest local environment observations
+- User is developing in VS Code on Windows / PowerShell.
+- Project path used: `C:\Users\ayomi\Documents\Code Projects\curioMax\curiomax`.
+- `npm install` completed successfully. npm reported 0 vulnerabilities. It emitted a deprecation warning for eslint 9.39.5; this did not block installation or startup.
+- `npm run dev` started successfully at `http://localhost:3000`; Next.js reported version 16.5.3 (Turbopack), ready in 704ms.
+- First request: `GET / 200`.
+- Next.js automatically adjusted `tsconfig.json` (set `jsx: react-jsx` and added `.next/dev/types/**/*.ts` to include) and generated a local `AGENTS.md`. Inspect `git status` before committing any generated/local changes.
+- User supplied desktop screenshots of the hero and experience catalogue on 2026-12-23. Visual baseline: dark background, centered hero with lavender/pink gradient headline, top navigation, six visible catalogue cards with coloured orb artwork and “COMING SOON” labels. Screenshots are in the original conversation; this description preserves the review context if the images are not available in a later chat.
 
 ## Locked decisions
 - Brand/repository: curioMax / titusayomide18/curiomax.
@@ -30,7 +43,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - Hosting: Vercel.
 - Database: Supabase.
 
-## Files added
+## Files added in initial scaffold
 - README.md
 - docs/PRODUCT-STRATEGY.md
 - docs/ARCHITECTURE.md
@@ -48,7 +61,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - app/globals.css
 
 ## Verification status
-The files have been committed to GitHub. A local dependency install, typecheck, lint, production build, browser review, and deployment have **not** yet been run. Do not describe the app as tested or deployed until those checks pass.
+The initial dependency installation, development-server startup, HTTP response, and desktop visual review have passed based on the user's local terminal output and screenshots. Typecheck, lint, production build, mobile review, interaction testing, and deployment have **not** yet been verified. Do not describe those checks as passed.
 
 ## Coding-session rules
 1. Inspect the repository before editing.
@@ -61,4 +74,4 @@ The files have been committed to GitHub. A local dependency install, typecheck, 
 8. Update this log with changed files, verification, issues, and the next exact task.
 
 ## Next task
-User clones/pulls the repository and runs npm install, then npm run dev. Review the initial UI and fix any install, type, lint, or build errors. Next implement the first experience route and reusable quiz flow, initially without payments or AI so the interaction can be tested deterministically.
+Run `npm run typecheck`, `npm run lint`, and `npm run build` locally (use separate commands and capture any errors). Inspect `git status` for Next.js-generated changes. Fix any failures, then implement the first experience route and reusable quiz flow for **The Unfiltered You**, initially without payments or AI so the interaction and deterministic scoring can be tested independently.

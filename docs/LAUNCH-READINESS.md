@@ -18,7 +18,8 @@ The Unfiltered You is functionally implemented through anonymous sessions, saved
 - [x] Decide the initial operating identity: curioMax will initially operate under the owner's existing personal identity, not a separate registered business identity. **MaxFlow Codes** is the chosen public-facing operating/brand name; do not represent it as a separately registered legal entity.
 - [ ] Confirm Flutterwave's current production eligibility, supported customer/payment methods and settlement arrangements for the Nigerian launch. Do not imply payment methods are available until verified in the production account.
 - [ ] Turn the approved refund baseline into clear customer-facing terms, including how customers request help/refunds, the monitored support channel, processing expectations and treatment of pending/unconfirmed payments.
-- [ ] Confirm the legally required operator details for customer-facing policies, and provide a monitored customer-support contact. Use **MaxFlow Codes** as the operating/brand name while accurately identifying the legal operator wherever required.
+- [ ] Confirm the legally required operator details for customer-facing policies. Use **MaxFlow Codes** as the operating/brand name while accurately identifying the legal operator wherever required.
+- [ ] Confirm that **maxflowcodes@gmail.com** is accessible, monitored regularly and suitable as the public customer-support/refund contact; then publish it consistently across the site and policies.
 - [ ] Review and approve the Terms of Service and Privacy Policy for the actual operator, audience, providers, retention, and customer rights. The current privacy page is an implementation draft and does not identify a controller/contact address.
 - [ ] Configure the production domain and NEXT_PUBLIC_APP_URL to the exact HTTPS origin.
 - [ ] Configure production Supabase, Groq and Flutterwave credentials in Vercel. Keep all secrets server-side; never put service-role, Groq or Flutterwave secret keys in NEXT_PUBLIC_* variables.
@@ -64,5 +65,5 @@ The Unfiltered You is functionally implemented through anonymous sessions, saved
 Engineering can prepare the deployment and test process, but must not invent these business choices:
 
 1. Legally required operator details for customer-facing policies and a monitored customer-support contact. The chosen operating/brand name is MaxFlow Codes.
-2. Final customer-facing refund/cancellation wording and support process, based on the approved baseline and legal review.
-3. Confirmation of Flutterwave production eligibility, available payment methods and settlement details for the Nigerian launch.
+3. Final customer-facing refund/cancellation wording and support process, based on the approved baseline and legal review.
+4. Confirmation of Flutterwave production eligibility, available payment methods and settlement details for the Nigerian launch.

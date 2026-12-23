@@ -3,7 +3,7 @@
 This is the durable project handoff. Update it at the end of every coding session so work can continue in a fresh chat or with another coding assistant.
 
 ## Current milestone
-**Milestone 1 — Initial application foundation (local development server verified)**
+**Milestone 1 — Initial application foundation (local development and production build verified)**
 - [x] Fresh GitHub repository created.
 - [x] Product strategy and product sequence documented.
 - [x] Architecture and trust boundaries documented.
@@ -15,7 +15,9 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] Development server started successfully using Next.js 16.5.3.
 - [x] Homepage returned HTTP 200 at /.
 - [x] Desktop visual review completed from user-provided screenshots; hero and experience catalogue render as intended.
-- [ ] Run local typecheck, lint, and production build.
+- [x] Run local typecheck (`npm run typecheck`) successfully.
+- [x] Run local lint (`npm run lint`) successfully.
+- [x] Run production build (`npm run build`) successfully; `/` and `/_not-found` prerendered as static content.
 - [ ] Review mobile layout and interactions.
 - [ ] Deploy to Vercel.
 
@@ -25,7 +27,8 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - `npm install` completed successfully. npm reported 0 vulnerabilities. It emitted a deprecation warning for eslint 9.39.5; this did not block installation or startup.
 - `npm run dev` started successfully at `http://localhost:3000`; Next.js reported version 16.5.3 (Turbopack), ready in 704ms.
 - First request: `GET / 200`.
-- Next.js automatically adjusted `tsconfig.json` (set `jsx: react-jsx` and added `.next/dev/types/**/*.ts` to include) and generated a local `AGENTS.md`. Inspect `git status` before committing any generated/local changes.
+- Next.js automatically adjusted `tsconfig.json` (set `jsx: react-jsx` and added `.next/dev/types/**/*.ts` to include) and generated a local `AGENTS.md`.
+- Local `git status` on 2026-12-23 showed the branch one commit behind `origin/main`; modified `next-env.d.ts` and `tsconfig.json`; untracked `AGENTS.md`, `package-lock.json`, and `tsconfig.tsbuildinfo`. These local changes have not yet been inspected, synchronized, or committed. Preserve them while syncing.
 - User supplied desktop screenshots of the hero and experience catalogue on 2026-12-23. Visual baseline: dark background, centered hero with lavender/pink gradient headline, top navigation, six visible catalogue cards with coloured orb artwork and “COMING SOON” labels. Screenshots are in the original conversation; this description preserves the review context if the images are not available in a later chat.
 
 ## Locked decisions
@@ -61,7 +64,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - app/globals.css
 
 ## Verification status
-The initial dependency installation, development-server startup, HTTP response, and desktop visual review have passed based on the user's local terminal output and screenshots. Typecheck, lint, production build, mobile review, interaction testing, and deployment have **not** yet been verified. Do not describe those checks as passed.
+The initial dependency installation, development-server startup, HTTP response, desktop visual review, TypeScript typecheck, ESLint run, and production build have passed based on the user's local terminal output and screenshots. Mobile review, interaction testing, and deployment have **not** yet been verified. Do not describe those checks as passed.
 
 ## Coding-session rules
 1. Inspect the repository before editing.
@@ -74,4 +77,4 @@ The initial dependency installation, development-server startup, HTTP response, 
 8. Update this log with changed files, verification, issues, and the next exact task.
 
 ## Next task
-Run `npm run typecheck`, `npm run lint`, and `npm run build` locally (use separate commands and capture any errors). Inspect `git status` for Next.js-generated changes. Fix any failures, then implement the first experience route and reusable quiz flow for **The Unfiltered You**, initially without payments or AI so the interaction and deterministic scoring can be tested independently.
+Safely synchronize the local branch with the one remote build-log commit while preserving local changes. Inspect the generated `AGENTS.md`, `package-lock.json`, and diffs to `next-env.d.ts` / `tsconfig.json`; decide which belong in source control. Then implement the first experience route and reusable quiz flow for **The Unfiltered You**, initially without payments or AI so the interaction and deterministic scoring can be tested independently.

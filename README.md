@@ -11,24 +11,38 @@ A global collection of interactive, AI-assisted micro-experiences. Each experien
 - **Modular products:** each experience owns its questions, scoring, price, AI configuration, and report presentation.
 - **Cost-aware AI:** deterministic scoring wherever possible; model inference only where it adds meaningful value.
 
-## Planned stack
+## Stack
 
 - Next.js + TypeScript
 - Tailwind CSS + custom CSS
-- Supabase (database and server-side session persistence)
-- Groq (server-side AI inference)
-- Flutterwave (one-time payments)
-- Vercel (deployment)
+- Supabase (planned database and server-side session persistence)
+- Groq (planned server-side AI inference)
+- Flutterwave (planned one-time payments)
+- Vercel (planned deployment)
 
-## Repository status
+## Run locally
 
-The initial foundation is being built in milestones. See:
+Requirements: Node.js 20.9 or newer and npm.
+
+```bash
+git clone https://github.com/titusayomide18/curiomax.git
+cd curiomax
+npm install
+copy .env.example .env.local
+npm run dev
+```
+
+Open http://localhost:3000. The initial homepage does not require API credentials.
+
+For PowerShell, the copy command above works. On macOS/Linux use: `cp .env.example .env.local`.
+
+## Project handoff
 
 - [Product strategy](docs/PRODUCT-STRATEGY.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Build log and handoff](docs/BUILD-LOG.md)
 - [Environment variables](.env.example)
 
-## Local development
+Read docs/BUILD-LOG.md first when continuing work in a new chat or with another coding assistant.
 
-The application scaffold and exact commands will be documented as the foundation is implemented. Never commit real API keys or payment secrets.
+Never commit real API keys or payment secrets.

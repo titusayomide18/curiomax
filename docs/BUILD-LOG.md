@@ -137,3 +137,12 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] Initial pricing and checkout currency remain NGN; the product must not claim international payment availability at launch.
 - [x] Launch-readiness checklist records Nigeria-first and adds production-provider eligibility, payment-method and settlement verification as a P0 gate.
 - [ ] Reassess international expansion only after Nigerian payment conversion, provider reliability, fees and support load are understood.
+
+## Milestone 3N — Refund-policy baseline (APPROVED; LEGAL/OPERATIONAL WORDING PENDING)
+
+- [x] User approved the proposed refund-policy baseline on 2026-12-23, subject to legal review.
+- [x] Refund verified payments if the purchased report cannot be delivered after reasonable recovery attempts.
+- [x] Refund duplicate successful charges.
+- [x] Do not promise a blanket change-of-mind refund for a successfully delivered digital report; preserve all rights required by applicable consumer law.
+- [ ] Define what constitutes reasonable recovery attempts, customer support/refund request channel, evidence/reconciliation steps and processing expectations.
+- [ ] Review and publish customer-facing refund/cancellation terms only after operator identity and support contact are established and applicable legal requirements are checked.

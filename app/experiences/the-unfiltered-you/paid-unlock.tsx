@@ -26,8 +26,13 @@ export default function PaidUnlock() {
   useEffect(() => {
     const payment = new URLSearchParams(window.location.search).get("payment");
     if (payment === "verified") void generateReport();
-    if (payment === "pending") setStatus("We're still confirming your payment. Refresh this page shortly.");
-    if (payment === "cancelled" || payment === "unverified") setStatus("Payment was not confirmed. You can try checkout again.");
+    if (payment === "pending" || payment === "cancelled" || payment === "unverified") {
+      void Promise.resolve().then(() => {
+        setStatus(payment === "pending"
+          ? "We're still confirming your payment. Refresh this page shortly."
+          : "Payment was not confirmed. You can try checkout again.");
+      });
+    }
   }, []);
 
   async function generateReport() {

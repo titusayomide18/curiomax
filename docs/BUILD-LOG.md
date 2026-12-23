@@ -144,3 +144,16 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] User confirmed full access to the inbox and ability to monitor it regularly.
 - [x] Support contact is approved for customer-facing use; publish it consistently in the site, Terms, Privacy Policy and refund/support instructions when those pages are finalized.
 - [x] Keep legally required operator identity details separate from the public-facing MaxFlow Codes brand name.
+
+
+## Milestone 3Q — Customer policy drafting (INTERNAL DRAFTS PREPARED; PUBLICATION BLOCKED)
+
+- [x] Prepared internal draft Privacy Policy, Terms of Service and Refund/Cancellation Policy in `docs/POLICY-DRAFTS.md`.
+- [x] Drafts reflect the selected MaxFlow Codes operating brand, confirmed support inbox, Nigeria-first market, NGN 200 initial price, Flutterwave hosted checkout, anonymous sessions, AI report generation and currently implemented retention/deletion design.
+- [x] Refund wording preserves mandatory consumer rights and does not make a blanket claim that all digital purchases are non-refundable.
+- [x] Identified that the exact legal operator name and residence/place-of-business disclosure remain necessary before publication; MaxFlow Codes must not be presented as a separate registered entity.
+- [x] Flagged provider contracting entities, processing locations/international transfers, age eligibility and actual refund processing workflow for verification.
+- [ ] Obtain Nigerian legal review and complete the missing operator details.
+- [ ] Verify provider processing/transfer information and actual production retention/backups/log behaviour.
+- [ ] Implement and publish the approved Terms and Refund pages; update the existing Privacy page only after all required disclosures are complete.
+- [ ] Do not enable live payments until the P0 legal, commercial and production gates in `docs/LAUNCH-READINESS.md` are closed.

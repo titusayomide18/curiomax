@@ -83,3 +83,13 @@ First ship a polished responsive product-discovery frontend and maintainable Nex
 ## Operational logging
 - Never log raw session cookies/tokens, email addresses, answer payloads, report content, payment references or provider response bodies/messages.
 - Database/provider failures may log the service name and HTTP status only. Report-generation failures log a generic status, not generated content or prompt data.
+
+
+## Privacy, deletion and retention
+- The Unfiltered You uses an anonymous, HttpOnly session cookie; customers can request deletion through the experience's **Delete my data** control.
+- Deletion first reconciles pending Flutterwave attempts. If a payment is unresolved, deletion is held until the provider state can be safely confirmed; active hosted checkout links are disabled and re-verified before proceeding.
+- Deleting a session cascades its assessment answers, deterministic snapshot and paid report. Verified payment attempts survive with their session association removed; customer email and checkout URL are scrubbed during customer-requested deletion.
+- Incomplete sessions and answers are removed 7 days after session expiry. Paid assessment data and report content are removed 30 days after verified payment.
+- Minimal paid transaction evidence (provider reference/transaction ID, amount, currency and verification timestamp) is retained separately for financial reconciliation. Old non-paid attempts are deleted after 37 days; paid customer email and checkout URL are scrubbed after 30 days.
+- Supabase Cron runs the metadata scrub, stale non-paid attempt deletion and expired-session cleanup daily at 03:00, 03:05 and 03:10 UTC respectively.
+- The public privacy policy is available at `/privacy`. Do not launch live payments until the final legal/contact details and commercial terms have been reviewed.

@@ -96,6 +96,9 @@ export async function startFlutterwaveCheckout(email: string) {
   if (existing[0]?.checkout_url) {
     return { checkoutUrl: existing[0].checkout_url, reference: existing[0].provider_reference };
   }
+  if (existing[0]) {
+    throw new Error("Your checkout is being prepared. Please wait a moment and try again.");
+  }
 
   const reference = `cmx_${randomUUID().replace(/-/g, "")}`;
   const attempts = await db<PaymentAttempt[]>("payment_attempts", {
@@ -244,4 +247,15 @@ export async function getPaidReportAnswers(sessionId: string) {
     `experience_responses?session_id=eq.${sessionId}&select=answers,is_complete&limit=1`
   );
   return rows[0] ?? null;
+}
+
+
+export async function markFlutterwavePaymentCancelled(reference: string) {
+  await db(
+    `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&status=eq.pending`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ status: "cancelled", updated_at: new Date().toISOString() })
+    }
+  );
 }

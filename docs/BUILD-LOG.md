@@ -138,9 +138,9 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [ ] Verify applicable Nigerian requirements and Flutterwave production onboarding/merchant-display requirements before enabling live payments.
 
 
-## Milestone 3P — Customer-support contact selected (ADDRESS PROVIDED; VERIFICATION PENDING)
+## Milestone 3P — Customer-support contact selected (ACCESS AND MONITORING CONFIRMED)
 
 - [x] User provided **maxflowcodes@gmail.com** as the intended customer-support contact for curioMax / MaxFlow Codes.
-- [ ] Confirm the inbox is accessible and monitored regularly before publishing it as the support/refund channel.
-- [ ] Add the verified contact consistently to the site, Terms, Privacy Policy and refund/support instructions.
-- [ ] Keep legally required operator identity details separate from the public-facing MaxFlow Codes brand name.
+- [x] User confirmed full access to the inbox and ability to monitor it regularly.
+- [x] Support contact is approved for customer-facing use; publish it consistently in the site, Terms, Privacy Policy and refund/support instructions when those pages are finalized.
+- [x] Keep legally required operator identity details separate from the public-facing MaxFlow Codes brand name.

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, RotateCcw, Sparkles } from "lucide-react";
 import { calculateResult, dimensions, questions, type Dimension } from "@/products/unfiltered-you";
 import PaidUnlock from "./paid-unlock";
+import ShareSnapshot from "./share-snapshot";
 
 type Stage = "intro" | "quiz" | "result";
 
@@ -253,6 +254,8 @@ export default function UnfilteredYou() {
               <div className="preview-note"><strong>This is your free snapshot.</strong> Your answers and free snapshot are saved to this anonymous session.</div>
               <PaidUnlock />
             </div>
+
+            <ShareSnapshot />
 
             <div className="result-actions">
               <button className="assessment-back" onClick={restart}><RotateCcw size={15} /> Retake experience</button>

@@ -133,31 +133,12 @@ export async function deleteExperienceSessionData() {
     return { deleted: false };
   }
 
-  const paidAttempts = await supabaseRequest<Array<{ id: string }>>(
-    `payment_attempts?session_id=eq.${encodeURIComponent(session.id)}&status=eq.paid&select=id`
-  );
-
-  await supabaseRequest(
-    `experience_sessions?id=eq.${encodeURIComponent(session.id)}`,
-    { method: "DELETE" }
-  );
-
-  // The payment attempt is retained for financial reconciliation, but its
-  // session association and customer-facing checkout metadata are removed.
-  if (paidAttempts.length) {
-    const ids = paidAttempts.map((attempt) => attempt.id).join(",");
-    await supabaseRequest(
-      `payment_attempts?id=in.(${ids})`,
-      {
-        method: "PATCH",
-        body: JSON.stringify({
-          customer_email: null,
-          checkout_url: null,
-          updated_at: new Date().toISOString()
-        })
-      }
-    );
-  }
+  // One database transaction removes the session, cascaded assessment/report
+  // data, and customer-facing metadata while retaining the paid transaction.
+  await supabaseRequest<boolean>("rpc/delete_experience_session_data", {
+    method: "POST",
+    body: JSON.stringify({ p_session_id: session.id })
+  });
 
   cookieStore.delete(COOKIE_NAME);
   return { deleted: true };

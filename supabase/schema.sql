@@ -371,14 +371,24 @@ select cron.schedule(
   '10 3 * * *',
   $job$
     delete from public.experience_sessions as session
-    where session.expires_at < now() - interval '7 days'
-      and not exists (
+    where (
+      (
+        session.expires_at < now() - interval '7 days'
+        and not exists (
+          select 1
+          from public.payment_attempts as payment
+          where payment.session_id = session.id
+            and payment.status = 'paid'
+        )
+      )
+      or exists (
         select 1
         from public.payment_attempts as payment
         where payment.session_id = session.id
           and payment.status = 'paid'
-          and payment.verified_at >= now() - interval '30 days'
-      );
+          and payment.verified_at < now() - interval '30 days'
+      )
+    );
   $job$
 );
 

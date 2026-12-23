@@ -30,6 +30,11 @@ export async function POST(request: NextRequest) {
     const data = "data" in event ? (event as { data: unknown }).data : null;
     if (!data || typeof data !== "object") return NextResponse.json({ ok: true });
 
+    const eventStatus = "status" in data ? (data as { status: unknown }).status : null;
+    // Flutterwave can notify for failed payment attempts as well. Those events
+    // do not grant value and should not be retried as server errors.
+    if (eventStatus !== "successful") return NextResponse.json({ ok: true });
+
     const rawId = "id" in data ? (data as { id: unknown }).id : null;
     const reference = "tx_ref" in data ? (data as { tx_ref: unknown }).tx_ref : null;
     const transactionId = typeof rawId === "number" && Number.isSafeInteger(rawId) && rawId > 0

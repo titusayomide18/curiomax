@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import {
+  enforceApiRateLimit,
+  rateLimitResponse,
+  readJsonBody,
+  RequestBodyTooLargeError
+} from "@/lib/api-protection";
+import {
   getExperienceSession,
   readExperienceResponse,
   saveExperienceResponse
@@ -11,19 +17,32 @@ export const runtime = "nodejs";
 const PRODUCT_SLUG = "the-unfiltered-you";
 const QUESTION_IDS = new Set(questions.map((question) => question.id));
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const ipLimit = await enforceApiRateLimit(request, {
+      scope: "answers-read",
+      ipLimit: { limit: 90, windowSeconds: 60 }
+    });
+    if (!ipLimit.allowed) return rateLimitResponse(ipLimit.retryAfterSeconds);
+
     const session = await getExperienceSession(PRODUCT_SLUG);
     if (!session) {
       return NextResponse.json({ ok: false, error: "No active session." }, { status: 404 });
     }
+
+    const sessionLimit = await enforceApiRateLimit(request, {
+      scope: "answers-read",
+      sessionId: session.id,
+      sessionLimit: { limit: 60, windowSeconds: 60 }
+    });
+    if (!sessionLimit.allowed) return rateLimitResponse(sessionLimit.retryAfterSeconds);
 
     const response = await readExperienceResponse(session.id);
     return NextResponse.json({
       ok: true,
       answers: response?.answers ?? {},
       complete: response?.is_complete ?? false
-    });
+    }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ ok: false, error: "Unable to load saved answers." }, { status: 503 });
   }
@@ -31,17 +50,34 @@ export async function GET() {
 
 export async function PUT(request: Request) {
   try {
+    const ipLimit = await enforceApiRateLimit(request, {
+      scope: "answers-write",
+      ipLimit: { limit: 45, windowSeconds: 60 }
+    });
+    if (!ipLimit.allowed) return rateLimitResponse(ipLimit.retryAfterSeconds);
+
     const session = await getExperienceSession(PRODUCT_SLUG);
     if (!session) {
       return NextResponse.json({ ok: false, error: "Your session has expired. Please restart." }, { status: 401 });
     }
 
-    const contentLength = Number(request.headers.get("content-length") ?? "0");
-    if (contentLength > 8_000) {
-      return NextResponse.json({ ok: false, error: "Request is too large." }, { status: 413 });
+    const sessionLimit = await enforceApiRateLimit(request, {
+      scope: "answers-write",
+      sessionId: session.id,
+      sessionLimit: { limit: 30, windowSeconds: 60 }
+    });
+    if (!sessionLimit.allowed) return rateLimitResponse(sessionLimit.retryAfterSeconds);
+
+    let body: unknown;
+    try {
+      body = await readJsonBody(request, 8_000);
+    } catch (error) {
+      if (error instanceof RequestBodyTooLargeError) {
+        return NextResponse.json({ ok: false, error: "Request is too large." }, { status: 413 });
+      }
+      return NextResponse.json({ ok: false, error: "Invalid JSON request body." }, { status: 400 });
     }
 
-    const body: unknown = await request.json();
     if (!body || typeof body !== "object" || !("answers" in body)) {
       return NextResponse.json({ ok: false, error: "Invalid answer payload." }, { status: 400 });
     }
@@ -78,7 +114,9 @@ export async function PUT(request: Request) {
       complete: isComplete
     });
 
-    return NextResponse.json({ ok: true, complete: isComplete });
+    return NextResponse.json({ ok: true, complete: isComplete }, {
+      headers: { "Cache-Control": "no-store" }
+    });
   } catch {
     return NextResponse.json({ ok: false, error: "We couldn't save your answers. Please try again." }, { status: 503 });
   }

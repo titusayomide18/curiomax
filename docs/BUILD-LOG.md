@@ -129,5 +129,17 @@ This is the durable project handoff. Update it at the end of every coding sessio
 
 - [x] User completed a disposable unpaid-session browser test and confirmed the data deletion action.
 - [x] Replaced the browser-native confirmation prompt with a branded, accessible curioMax dialog. The dialog clearly distinguishes keeping data from permanent deletion and explains the limited payment-record retention.
-- [ ] Re-test the custom dialog in the browser, including cancel and confirm paths; run local typecheck, lint and production build.
+- [x] User confirmed the custom dialog flow and local typecheck, lint and production build succeeded.
 
+
+
+## Milestone 3J — spoiler-safe sharing (IMPLEMENTED; LOCAL VERIFICATION PENDING)
+
+- Added a branded 1200×630 Open Graph share-card image for The Unfiltered You.
+- The card is deliberately generic: it promotes the experience without exposing the user's archetype, answers, dimension scores, email or report.
+- Added Share experience and Download card actions to the completed free snapshot.
+- On browsers that support file sharing, the share action attaches the PNG to the native share sheet with a short curiosity-led message and the public experience URL.
+- On browsers without file sharing, it shares the link where possible; on browsers without the Web Share API, it copies the link and downloads the card.
+- No answer data or session identifier is placed in the share URL or image.
+- [ ] Pull the implementation and run typecheck, lint and production build.
+- [ ] Browser-test image rendering, PNG download, mobile share sheet and desktop fallback.

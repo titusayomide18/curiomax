@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, RotateCcw, Sparkles } from "lucide-react";
 import { calculateResult, dimensions, questions, type Dimension } from "@/products/unfiltered-you";
+import PaidUnlock from "./paid-unlock";
 
 type Stage = "intro" | "quiz" | "result";
 
@@ -222,7 +223,8 @@ export default function UnfilteredYou() {
                 );
               })}
               <div className="watch-card"><span>ONE THING TO WATCH</span><p>{result.watchFor}</p></div>
-              <div className="preview-note"><strong>This is your free snapshot.</strong> Your answers and free snapshot are saved to this anonymous session. The paid personalised report is not available yet.</div>
+              <div className="preview-note"><strong>This is your free snapshot.</strong> Your answers and free snapshot are saved to this anonymous session.</div>
+              <PaidUnlock />
             </div>
 
             <div className="result-actions">

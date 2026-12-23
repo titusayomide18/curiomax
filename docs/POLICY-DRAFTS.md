@@ -23,8 +23,8 @@ These drafts are working material, not legal advice or a representation of regul
 
 ## Required details still missing
 
-1. **Residence or place-of-business address:** the address or location that must be disclosed under applicable law. Confirm the appropriate public-facing business address with Nigerian counsel; do not publish a private residential address without considering privacy and safety.
-3. **Provider processing and international transfers:** confirm the applicable Vercel, Supabase, Groq and Flutterwave contracting entities, processing locations, transfer arrangements and current terms.
+1. **Residence or place-of-business address:** Gwarimpa 1, Abuja, FCT, Nigeria is the approved working location descriptor. Confirm with Nigerian counsel whether this neighbourhood-level disclosure is legally sufficient. Do not invent a street address or publish a private residential address without considering privacy and safety.
+3. **Provider processing and international transfers:** Supabase confirms the database is hosted in the selected AWS region (the curioMax project is eu-west-2 / London), while some support and operational processing may occur outside that region. Groq's Trust Center states data centres are in the US, Australia, Canada, Finland and Saudi Arabia and that API inputs/outputs may be retained for 30 days unless Zero Data Retention is enabled or another exception applies. Confirm the applicable Vercel, Supabase, Groq and Flutterwave contracting entities, current subprocessors, processing locations, contractual safeguards and the documented transfer basis under NDPA sections 41–42. Verify Groq Zero Data Retention configuration; do not claim it is enabled until confirmed.
 4. **Final refund handling:** confirm the operational process, who executes refunds in Flutterwave, reconciliation evidence and customer response expectations.
 5. **Age and eligibility:** confirm any age restrictions or parental-consent requirements applicable to this service and payment flow.
 
@@ -39,7 +39,7 @@ These drafts are working material, not legal advice or a representation of regul
 curioMax is an online collection of interactive digital experiences operated under the public-facing brand **MaxFlow Codes**.
 
 **Legal data controller/operator:** Titus Ayomide  
-**Residence or place of business:** [INSERT APPROVED ADDRESS / LOCATION]  
+**Residence or place of business:** Gwarimpa 1, Abuja, FCT, Nigeria (working location descriptor; legal sufficiency and precise disclosure pending confirmation)  
 **Privacy and support contact:** [maxflowcodes@gmail.com]
 
 MaxFlow Codes is the operating brand and is not represented as a separately incorporated or registered legal entity. This notice must be completed with the legally required operator details before publication.
@@ -123,7 +123,7 @@ We may update this notice when the service or its processing changes. The curren
 
 Privacy questions and requests: **maxflowcodes@gmail.com**  
 Data controller/operator: Titus Ayomide  
-Residence or place of business: [INSERT APPROVED ADDRESS / LOCATION]
+Residence or place of business: Gwarimpa 1, Abuja, FCT, Nigeria (working location descriptor; legal sufficiency and precise disclosure pending confirmation)
 
 ---
 
@@ -136,7 +136,7 @@ Residence or place of business: [INSERT APPROVED ADDRESS / LOCATION]
 These terms apply to your use of curioMax, an online collection of interactive digital experiences operated under the public-facing brand **MaxFlow Codes**.
 
 **Legal operator:** Titus Ayomide  
-**Residence or place of business:** [INSERT APPROVED ADDRESS / LOCATION]  
+**Residence or place of business:** Gwarimpa 1, Abuja, FCT, Nigeria (working location descriptor; legal sufficiency and precise disclosure pending confirmation)  
 **Contact:** maxflowcodes@gmail.com
 
 MaxFlow Codes is a public-facing operating brand, not a claim that a separate company has been incorporated or registered. Complete the operator details before publication.
@@ -238,12 +238,13 @@ This policy does not exclude or limit any mandatory rights under Nigerian consum
 ## Publication checklist
 
 - [x] Insert legal operator name: Titus Ayomide.
-- [ ] Confirm and insert approved residence/place-of-business disclosure.
+- [ ] Confirm whether the working location descriptor Gwarimpa 1, Abuja, FCT, Nigeria is legally sufficient, or obtain an appropriate more precise public business address without exposing a private residential address unnecessarily.
 - [ ] Obtain Nigerian legal review of the Privacy Policy, Terms and refund language.
 - [ ] Confirm age/eligibility rules.
 - [ ] Confirm actual provider contracting entities, data processing locations, international transfers and current privacy terms.
 - [ ] Confirm Flutterwave production refund workflow, settlement and realistic refund-processing expectations.
-- [ ] Verify that the retention periods match production database, backups, logs and provider retention.
+- [ ] Confirm the curioMax Vercel project is on a plan permitted for commercial use. The currently surfaced Vercel team is Hobby and no curiomax project appeared in the connected project listing; verify the actual deployment/account scope. Vercel's Hobby terms restrict use to personal/non-commercial use.
+- [ ] Verify that the retention periods match production database, backups, logs and provider retention, including Groq's stated 30-day API input/output retention unless ZDR or another exception applies.
 - [ ] Confirm the data-subject request and complaint handling process, including NDPC escalation information.
 - [ ] Add public navigation links to Terms, Privacy and Refunds only after the pages are complete and approved.
 - [ ] Record the approved effective date and retain a copy of each published version.

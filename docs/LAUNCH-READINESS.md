@@ -18,9 +18,10 @@ The Unfiltered You is functionally implemented through anonymous sessions, saved
 - [x] Decide the initial operating identity: curioMax will initially operate under the owner's existing personal identity, not a separate registered business identity. **MaxFlow Codes** is the chosen public-facing operating/brand name; do not represent it as a separately registered legal entity.
 - [ ] Confirm Flutterwave's current production eligibility, supported customer/payment methods and settlement arrangements for the Nigerian launch. Do not imply payment methods are available until verified in the production account.
 - [ ] Turn the approved refund baseline into clear customer-facing terms, including how customers request help/refunds, the monitored support channel, processing expectations and treatment of pending/unconfirmed payments.
-- [ ] Confirm the legally required operator details for customer-facing policies. Use **MaxFlow Codes** as the operating/brand name while accurately identifying the legal operator wherever required.
+- [x] Confirm legal operator name: **Titus Ayomide**. Use **MaxFlow Codes** as the operating/brand name; do not represent it as a separate registered entity.
+- [ ] Confirm the legally required residence/place-of-business disclosure for customer-facing policies.
 - [x] User confirmed full access to **maxflowcodes@gmail.com** and availability to monitor it; approved as the intended public customer-support/refund contact. Publish it consistently across the site and policies after the final policy wording is approved.
-- [ ] Complete and legally review the internal policy drafts in `docs/POLICY-DRAFTS.md`; do not publish them yet. The exact legal operator name and approved residence/place-of-business disclosure are still missing, and provider processing/transfer details require verification.
+- [ ] Complete and legally review the internal policy drafts in `docs/POLICY-DRAFTS.md`; do not publish them yet. The legal operator name is confirmed as Titus Ayomide; the approved residence/place-of-business disclosure and provider processing/transfer details still require verification.
 - [ ] Implement the approved Terms of Service and customer-facing refund policy pages, and revise `/privacy` with the completed controller identity, contact details, data-subject rights, AI processing disclosure and verified provider/retention details.
 - [ ] Configure the production domain and NEXT_PUBLIC_APP_URL to the exact HTTPS origin.
 - [ ] Configure production Supabase, Groq and Flutterwave credentials in Vercel. Keep all secrets server-side; never put service-role, Groq or Flutterwave secret keys in NEXT_PUBLIC_* variables.
@@ -66,6 +67,6 @@ The Unfiltered You is functionally implemented through anonymous sessions, saved
 
 Engineering can prepare the deployment and test process, but must not invent these business choices:
 
-1. Exact legal operator name and approved residence/place-of-business disclosure for customer-facing policies. The chosen operating/brand name is MaxFlow Codes; the support inbox is confirmed.
+1. Approved residence/place-of-business disclosure for customer-facing policies. Legal operator: Titus Ayomide; operating/brand name: MaxFlow Codes; support inbox: maxflowcodes@gmail.com.
 2. Final customer-facing refund/cancellation wording and support process, based on the approved baseline and legal review.
 3. Confirmation of Flutterwave production eligibility, available payment methods, refund workflow and settlement details for the Nigerian launch.

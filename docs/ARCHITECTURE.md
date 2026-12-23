@@ -88,7 +88,7 @@ First ship a polished responsive product-discovery frontend and maintainable Nex
 ## Privacy, deletion and retention
 - The Unfiltered You uses an anonymous, HttpOnly session cookie; customers can request deletion through the experience's **Delete my data** control.
 - Deletion first reconciles pending Flutterwave attempts. If a payment is unresolved, deletion is held until the provider state can be safely confirmed; active hosted checkout links are disabled and re-verified before proceeding.
-- Deleting a session cascades its assessment answers, deterministic snapshot and paid report. Verified payment attempts survive with their session association removed; customer email and checkout URL are scrubbed during customer-requested deletion.
+- Deleting a session uses the service-role-only, security-invoker `delete_experience_session_data` RPC as one database transaction. Assessment answers and paid report cascade away; verified payment attempts survive with their session association, customer email and checkout URL removed.
 - Incomplete sessions and answers are removed 7 days after session expiry. Paid assessment data and report content are removed 30 days after verified payment.
 - Minimal paid transaction evidence (provider reference/transaction ID, amount, currency and verification timestamp) is retained separately for financial reconciliation. Old non-paid attempts are deleted after 37 days; paid customer email and checkout URL are scrubbed after 30 days.
 - Supabase Cron runs the metadata scrub, stale non-paid attempt deletion and expired-session cleanup daily at 03:00, 03:05 and 03:10 UTC respectively.

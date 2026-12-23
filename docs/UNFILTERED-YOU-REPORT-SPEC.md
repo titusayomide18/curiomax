@@ -21,7 +21,7 @@ The free result remains the immediate payoff:
 - Four directional dimension indicators.
 - One watch-out reflection.
 
-The paid report adds:
+The paid report adds, presented in a concise summary-first layout:
 - Interpretation of the customer's combined answer pattern across all four dimensions.
 - Communication preferences and possible misunderstandings.
 - Decision-making tendencies and trade-offs.
@@ -33,7 +33,7 @@ The paid report must not simply repeat the free summary with extra adjectives.
 
 ## 3. Report structure
 
-Target: approximately **700–1,000 words**, excluding the compact identity card. The generated report should be useful and skimmable, not padded to hit a word count.
+Target: approximately **400–550 words** across all sections, excluding labels. The first screen should communicate the main takeaway and four practical actions; supporting interpretation should be progressively disclosed in expandable sections. The generated report should be useful and skimmable, not padded to hit a word count.
 
 ### A. Your Core Pattern
 Explain the customer's overall pattern using the deterministic archetype and all four dimension scores. Describe how dimensions may reinforce or balance one another. Avoid treating any one score as a complete description of the person.
@@ -236,6 +236,14 @@ For the first paid release, ship the seven report sections above with one langua
 - [x] Payment-to-generation lifecycle and failure states are defined.
 - [ ] User approves report content, privacy/retention policy and pricing before implementation.
 
+## 12. Report readability and presentation
+
+- The first view must show the archetype, a short core-pattern summary, the four dimension indicators and the four practical playbook actions.
+- Longer explanations (communication, decision-making, strengths and friction points) must be collapsed by default behind accessible disclosure controls.
+- The customer should be able to understand the main value in a few minutes without opening every detail.
+- The report generator should target 400–550 words and runtime validation must enforce sensible per-field maximums.
+- Keep the identity reminder and non-clinical disclaimer visible at the end.
+
 ## Next implementation slice
 
-After product approval, implement **Milestone 3B: anonymous sessions and answer persistence**. First inspect the existing Supabase project state and current Next.js server-side guidance, then define the minimal database schema and session ownership flow. Do not begin payment or AI integration before persistence and session isolation are tested.
+The first paid payment-to-report flow has now been exercised successfully in the Flutterwave sandbox. The next slice is report readability and presentation, followed by payment/report lifecycle hardening, abuse protection, retention/deletion decisions and production configuration. Do not repeat the completed anonymous-session tests unless a code change affects that path.

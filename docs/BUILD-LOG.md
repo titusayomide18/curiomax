@@ -3,6 +3,27 @@
 This is the durable project handoff. Update it at the end of every coding session so work can continue in a fresh chat or with another coding assistant.
 
 ## Current milestone
+**Milestone 3B — Anonymous sessions and answer persistence: DESIGN DRAFT COMPLETE; database setup blocked on dedicated project**
+
+- [x] Inspected the current repository and the latest assessment/product contracts.
+- [x] Checked the connected Supabase account; no project named curioMax exists. Other projects were left untouched.
+- [x] Reviewed current Supabase anonymous-auth, SSR, RLS and security guidance. Chose application-managed opaque sessions rather than Supabase anonymous Auth users to preserve the existing HTTP-only-cookie architecture.
+- [x] Added `docs/SESSION-PERSISTENCE-DESIGN.md`.
+- [x] Added reviewable SQL draft at `supabase/schema.sql`.
+- [ ] Create/connect a dedicated curioMax Supabase project; obtain user direction because project creation may incur charges and requires an organization choice.
+- [ ] Apply schema to that project and verify tables, grants and RLS.
+- [ ] Add server-only Supabase client, opaque cookie/session helpers, and answer persistence route.
+- [ ] Add tests for session isolation, expiry, answer validation and unauthorized access.
+
+## Latest Milestone 3B notes
+- The session token is 256-bit random data; only its SHA-256 digest is stored in Postgres.
+- The browser receives only an HTTP-only, SameSite=Lax cookie (Secure in production).
+- Session and answer tables have RLS enabled and no Data API privileges for `anon` or `authenticated`; trusted server access uses the server-only service role.
+- One response row per session stores the validated answer map and deterministic result snapshot.
+- Session expiry/retention duration remains configurable and is not hard-coded until the user approves a retention policy.
+- No Supabase project was created and no live database was modified.
+
+## Previous milestone
 **Milestone 2 — The Unfiltered You playable assessment: COMPLETE**
 
 - [x] Fresh GitHub repository and product strategy established.

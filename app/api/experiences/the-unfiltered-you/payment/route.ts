@@ -6,7 +6,7 @@ import {
   RequestBodyTooLargeError
 } from "@/lib/api-protection";
 import { getExperienceSession } from "@/lib/experience-session";
-import { startFlutterwaveCheckout } from "@/lib/flutterwave";
+import { CheckoutConflictError, startFlutterwaveCheckout } from "@/lib/flutterwave";
 
 export const runtime = "nodejs";
 
@@ -51,7 +51,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, ...checkout }, {
       headers: { "Cache-Control": "no-store" }
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof CheckoutConflictError) {
+      return NextResponse.json({
+        ok: false,
+        error: error.message
+      }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    }
     return NextResponse.json({
       ok: false,
       error: "We couldn't start checkout. Please check your session and try again."

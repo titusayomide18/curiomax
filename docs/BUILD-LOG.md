@@ -88,6 +88,8 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] Confirmed failed/cancelled attempts with a stored hosted link have that link disabled through Flutterwave before the attempt is marked closed and a replacement checkout can be created.
 - [x] Hosted checkout sessions now have a 30-minute provider-side duration and a maximum of three failed payment retries.
 - [x] Architecture documentation records the new payment safety behaviour and the manual-reconciliation limitation for unresolved provider states.
+- [x] Checkout failure logging contains no payment-attempt identifier or provider response body.
+- [x] Implementation commits: `06c24d2`, `81279fa`, `c0b9539`, `dc9bb87`; documentation commits: `43b31c6`, `80c8180`.
 - [ ] User to pull latest changes and run typecheck, lint and production build.
 - [ ] After local checks, run a focused sandbox regression: existing paid session cannot start checkout; normal fresh sandbox checkout still works; a failed/cancelled checkout link is disabled before replacement; unresolved checkout remains blocked.
 - [ ] Do not create extra paid transactions solely to test duplicate-payment scenarios.

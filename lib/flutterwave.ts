@@ -156,12 +156,13 @@ export function verifyFlutterwaveWebhookHash(received: string | null) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-export async function verifyAndRecordFlutterwavePayment(reference: string, transactionId: string) {
+export async function verifyAndRecordFlutterwavePayment(reference: string, transactionId: string, expectedSessionId?: string) {
   const rows = await db<PaymentAttempt[]>(
     `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&select=*&limit=1`
   );
   const attempt = rows[0];
   if (!attempt) throw new Error("Payment reference not found.");
+  if (expectedSessionId && attempt.session_id !== expectedSessionId) throw new Error("Payment does not belong to this session.");
   if (attempt.status === "paid") return attempt;
 
   const transaction = await flutterwave<{

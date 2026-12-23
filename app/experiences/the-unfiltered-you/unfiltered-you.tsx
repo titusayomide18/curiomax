@@ -19,6 +19,7 @@ export default function UnfilteredYou() {
   const [checkingSession, setCheckingSession] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [deleting, setDeleting] = useState(false);
   const result = useMemo(() => answers.length === questions.length ? calculateResult(answers) : null, [answers]);
 
   useEffect(() => {
@@ -111,6 +112,34 @@ export default function UnfilteredYou() {
     setCurrent((value) => value - 1);
   }
 
+  async function deleteMyData() {
+    const confirmed = window.confirm(
+      "Delete your saved answers, free snapshot and any paid report? This cannot be undone."
+    );
+    if (!confirmed) return;
+
+    setDeleting(true);
+    setError("");
+    try {
+      const response = await fetch("/api/experiences/the-unfiltered-you/data", {
+        method: "DELETE",
+        cache: "no-store"
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "We couldn't delete your data.");
+      setAnswers([]);
+      setCurrent(0);
+      setSessionExists(false);
+      setHasSavedProgress(false);
+      setStage("intro");
+      setError("Your assessment data and report have been deleted. Minimal payment records may be retained for financial reconciliation.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "We couldn't delete your data. Please try again.");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   function restart() {
     setAnswers([]);
     setCurrent(0);
@@ -156,8 +185,8 @@ export default function UnfilteredYou() {
             <button className="assessment-primary" onClick={startExperience} disabled={saving || checkingSession}>
               {checkingSession ? "Checking your progress..." : saving ? "Starting..." : hasSavedProgress ? "Continue your experience" : "Start the experience"} <ArrowRight size={16} />
             </button>
-            {error && <p role="alert" className="privacy-note">{error}</p>}
-            <div className="privacy-note">No account needed. Your answers are saved securely to this anonymous session, which remains active for up to 24 hours.</div>
+            {error && <p role="status" className="privacy-note">{error}</p>}
+            <div className="privacy-note">No account needed. Your anonymous session lasts up to 24 hours. Incomplete data is deleted 7 days after expiry; paid assessment data and reports are deleted after 30 days. You can request deletion at any time. See our privacy policy.</div>
           </section>
         )}
 
@@ -229,6 +258,7 @@ export default function UnfilteredYou() {
 
             <div className="result-actions">
               <button className="assessment-back" onClick={restart}><RotateCcw size={15} /> Retake experience</button>
+              <button className="assessment-back" type="button" onClick={deleteMyData} disabled={deleting}>{deleting ? "Deleting..." : "Delete my data"}</button>
               <Link href="/" className="assessment-primary">Explore curioMax <ArrowRight size={16} /></Link>
             </div>
           </section>

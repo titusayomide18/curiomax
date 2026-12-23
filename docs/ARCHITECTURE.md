@@ -76,3 +76,7 @@ First ship a polished responsive product-discovery frontend and maintainable Nex
 - JSON request bodies are streamed with explicit byte ceilings: 2 KiB for checkout, 8 KiB for answer updates and 16 KiB for Flutterwave webhooks. Content-Length is checked early, but the stream is also capped when the header is absent or inaccurate.
 - Flutterwave webhooks are not IP-rate-limited because provider retries must remain reliable; the handler requires the configured webhook hash, caps payload size and re-verifies transactions with Flutterwave before granting value.
 - Rate-limit rows older than 48 hours are opportunistically pruned. The limiter is an abuse-control layer, not a replacement for provider quotas, WAF controls or CAPTCHA if abuse patterns justify them.
+
+## Operational logging
+- Never log raw session cookies/tokens, email addresses, answer payloads, report content, payment references or provider response bodies/messages.
+- Database/provider failures may log the service name and HTTP status only. Report-generation failures log a generic status, not generated content or prompt data.

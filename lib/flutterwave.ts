@@ -67,6 +67,31 @@ async function db<T>(path: string, init: RequestInit = {}): Promise<T> {
   return body ? JSON.parse(body) as T : undefined as T;
 }
 
+async function disableFlutterwavePaymentLink(link: string) {
+  const { secret } = config();
+  const response = await fetch(`${FLUTTERWAVE_API}/payments/link/disable`, {
+    method: "POST",
+    cache: "no-store",
+    headers: {
+      Authorization: `Bearer ${secret}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ link }),
+    signal: AbortSignal.timeout(25_000)
+  });
+  const payload = await response.json() as {
+    status?: string;
+    message?: string;
+    data?: boolean | null;
+  };
+
+  if (response.ok && payload.status === "success" && payload.data === true) return;
+  // Flutterwave returns 400 when a link is already inactive. That is the
+  // desired terminal state, so treat it as successfully disabled.
+  if (/currently inactive/i.test(payload.message ?? "")) return;
+  throw new Error("The previous checkout link could not be confirmed closed.");
+}
+
 async function flutterwave<T>(path: string, init: RequestInit = {}): Promise<T> {
   const { secret } = config();
   const response = await fetch(`${FLUTTERWAVE_API}${path}`, {
@@ -243,10 +268,7 @@ export async function verifyFlutterwavePaymentByReference(reference: string, exp
       if (checkoutUrl) {
         // Do not permit a replacement checkout until the previous hosted link
         // has been explicitly disabled at the provider.
-        await flutterwave<boolean>("/payments/link/disable", {
-          method: "POST",
-          body: JSON.stringify({ link: checkoutUrl })
-        });
+        await disableFlutterwavePaymentLink(checkoutUrl);
       }
       await db(
         `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&session_id=eq.${encodeURIComponent(attempt.session_id)}&status=eq.pending`,

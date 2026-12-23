@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getExperienceSession } from "@/lib/experience-session";
 import { markFlutterwavePaymentCancelled, verifyAndRecordFlutterwavePayment } from "@/lib/flutterwave";
 
 export const runtime = "nodejs";
@@ -11,7 +12,9 @@ export async function GET(request: NextRequest) {
 
   if (status === "successful" && reference && transactionId) {
     try {
-      await verifyAndRecordFlutterwavePayment(reference, transactionId);
+      const session = await getExperienceSession("the-unfiltered-you");
+      if (!session) throw new Error("Session not found.");
+      await verifyAndRecordFlutterwavePayment(reference, transactionId, session.id);
       destination.searchParams.set("payment", "verified");
     } catch {
       destination.searchParams.set("payment", "pending");

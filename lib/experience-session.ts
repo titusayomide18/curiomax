@@ -31,7 +31,6 @@ async function supabaseRequest<T>(path: string, init: RequestInit = {}): Promise
     cache: "no-store",
     headers: {
       apikey: key,
-      Authorization: `Bearer ${key}`,
       "Content-Type": "application/json",
       ...init.headers
     }

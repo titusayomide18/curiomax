@@ -126,3 +126,8 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - Enabled Supabase Cron with daily jobs: scrub paid email/checkout metadata after 30 days, remove stale non-paid attempts after 37 days, and delete unpaid expired sessions after 7 days or paid session data after 30 days from verified payment.
 - Verified the three scheduled jobs are present in `cron.job`, and confirmed the payment-attempt session foreign key is nullable with `ON DELETE SET NULL`.
 - Supabase transaction regression test passed: assessment responses and paid reports cascade away while verified transaction evidence survives with session/email/checkout metadata removed. The three scheduled jobs and `ON DELETE SET NULL` relationship were also verified. A follow-up migration aligns paid-session cleanup with the exact 30-day post-payment window. Pending local typecheck, lint, production build, and browser-level deletion/payment-conflict test.
+
+- [x] User completed a disposable unpaid-session browser test and confirmed the data deletion action.
+- [x] Replaced the browser-native confirmation prompt with a branded, accessible curioMax dialog. The dialog clearly distinguishes keeping data from permanent deletion and explains the limited payment-record retention.
+- [ ] Re-test the custom dialog in the browser, including cancel and confirm paths; run local typecheck, lint and production build.
+

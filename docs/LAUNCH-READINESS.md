@@ -19,13 +19,14 @@ The Unfiltered You is functionally implemented through anonymous sessions, saved
 - [ ] Confirm Flutterwave's current production eligibility, supported customer/payment methods and settlement arrangements for the Nigerian launch. Do not imply payment methods are available until verified in the production account.
 - [ ] Turn the approved refund baseline into clear customer-facing terms, including how customers request help/refunds, the monitored support channel, processing expectations and treatment of pending/unconfirmed payments.
 - [x] Confirm legal operator name: **Titus Ayomide**. Use **MaxFlow Codes** as the operating/brand name; do not represent it as a separate registered entity.
-- [ ] Confirm the legally required residence/place-of-business disclosure for customer-facing policies.
+- [ ] Confirm whether the working location descriptor Gwarimpa 1, Abuja, FCT, Nigeria is legally sufficient, or obtain an appropriate more precise public business address without exposing a private residential address unnecessarily.
 - [x] User confirmed full access to **maxflowcodes@gmail.com** and availability to monitor it; approved as the intended public customer-support/refund contact. Publish it consistently across the site and policies after the final policy wording is approved.
-- [ ] Complete and legally review the internal policy drafts in `docs/POLICY-DRAFTS.md`; do not publish them yet. The legal operator name is confirmed as Titus Ayomide; the approved residence/place-of-business disclosure and provider processing/transfer details still require verification.
+- [ ] Complete and legally review the internal policy drafts in `docs/POLICY-DRAFTS.md`; do not publish them yet. The legal operator name is confirmed as Titus Ayomide; the legal sufficiency of the working location descriptor (Gwarimpa 1, Abuja, FCT, Nigeria) and provider processing/transfer details still require verification.
 - [ ] Implement the approved Terms of Service and customer-facing refund policy pages, and revise `/privacy` with the completed controller identity, contact details, data-subject rights, AI processing disclosure and verified provider/retention details.
 - [ ] Configure the production domain and NEXT_PUBLIC_APP_URL to the exact HTTPS origin.
 - [ ] Configure production Supabase, Groq and Flutterwave credentials in Vercel. Keep all secrets server-side; never put service-role, Groq or Flutterwave secret keys in NEXT_PUBLIC_* variables.
 - [ ] Configure the Flutterwave production webhook URL and secret hash, then verify webhook delivery and server-side transaction verification using the production account's supported process.
+- [ ] Confirm the curioMax Vercel project is on a plan permitted for commercial use. The currently surfaced Vercel team is Hobby and no curiomax project appeared in the connected project listing; verify the actual deployment/account scope. Vercel's Hobby terms restrict use to personal/non-commercial use.
 - [ ] Confirm Vercel production deployment uses the intended branch and environment scopes; preview and development must not accidentally use live payment credentials.
 - [ ] Run the final production smoke test with a deliberately low-value controlled purchase, and verify the transaction in Flutterwave before public promotion.
 

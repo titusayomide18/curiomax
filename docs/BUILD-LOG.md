@@ -79,6 +79,20 @@ This is the durable project handoff. Update it at the end of every coding sessio
 6. Configure Vercel production environment and Flutterwave webhook; run sandbox deployment smoke tests.
 7. Complete mobile/desktop QA and a final purchase-to-report walkthrough.
 
+
+
+**Milestone 3H — Paid-entitlement recovery and SQL regression coverage: LIVE SANDBOX RECOVERY VERIFIED.**
+
+- [x] Investigated a sandbox payment marked `paid` that had no corresponding `paid_reports` entitlement; confirmed the provider transaction ID was recorded.
+- [x] Identified the database failure: `ON CONFLICT (session_id)` was ambiguous because `session_id` is also an output variable in the PL/pgSQL function's `RETURNS TABLE` declaration.
+- [x] Applied the Supabase function fix using the explicit `paid_reports_session_id_key` constraint. The verified paid attempt then created its missing entitlement with status `pending`; no second payment was required.
+- [x] Triggered report generation from the original browser session and confirmed HTTP 200.
+- [x] Re-read the report endpoint from that session and confirmed HTTP 200.
+- [x] Updated `supabase/schema.sql` and added a reproducible migration plus a manual SQL regression script that checks entitlement creation and idempotency.
+- [ ] Pull the repository changes and run the existing local typecheck, lint and production build. SQL-only changes do not alter the TypeScript application, but the normal checks remain part of the release gate.
+
+**Regression-test scope:** `supabase/tests/ensure_paid_report_entitlement.sql` creates isolated fixture rows inside a transaction, calls the entitlement RPC twice for the same verified payment, asserts both calls return the same entitlement and asserts exactly one entitlement exists. It rolls back all fixture data. Run against a non-production project or during a controlled maintenance window.
+
 ## Milestone 3G — Checkout retry and duplicate-purchase safeguards: IMPLEMENTED; LOCAL VERIFICATION PENDING
 
 - [x] Checkout initiation now refuses to create a new attempt when the anonymous session already has a paid report or paid payment attempt.

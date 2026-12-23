@@ -1,6 +1,6 @@
 # Milestone 3B — Anonymous Session & Answer Persistence Design
 
-**Status:** Implementation design drafted; awaiting a dedicated curioMax Supabase project before database application and runtime verification.
+**Status:** Database schema applied to the dedicated curioMax Supabase project; Next.js session and persistence routes implemented. Local environment configuration and runtime verification remain pending.
 
 ## Decisions
 
@@ -48,7 +48,7 @@ The application must verify that response and session product slugs match. A dat
 
 ## SQL and access controls
 
-The companion `supabase/schema.sql` is a reviewable schema draft, not yet applied to a database. Both tables enable RLS, revoke Data API access from `anon` and `authenticated`, and grant table privileges only to `service_role`. Keep the service-role key server-only and never prefix it with `NEXT_PUBLIC_`.
+The companion `supabase/schema.sql` has been applied to the dedicated curioMax Supabase project in London (`eu-west-2`). Both tables enable RLS, revoke Data API access from `anon` and `authenticated`, and grant table privileges only to `service_role`. Keep the service-role key server-only and never prefix it with `NEXT_PUBLIC_`.
 
 ## Abuse and operational controls
 
@@ -64,6 +64,14 @@ The companion `supabase/schema.sql` is a reviewable schema draft, not yet applie
 
 The previously suggested 30-day anonymous session and 90-day report availability are proposals only. Do not set production cookie expiry or automatic deletion schedules until the user approves a retention policy. The SQL stores an explicit `expires_at` and supports revocation without hard-coding a global retention duration.
 
-## Blocking dependency
+## Implemented runtime slice
 
-The connected Supabase account currently has no project named curioMax. Do not reuse or modify another project. Before applying this schema or verifying database operations, create/connect a dedicated curioMax Supabase project and configure its URL and server-only secret key.
+- `lib/experience-session.ts` creates 256-bit opaque tokens, stores only SHA-256 hashes, manages the HTTP-only cookie, and performs server-side Supabase REST operations.
+- `POST /api/experiences/the-unfiltered-you/session` creates an anonymous session.
+- `GET` and `PUT /api/experiences/the-unfiltered-you/answers` restore and persist validated answers; the server calculates and stores the deterministic result when all 12 answers are complete.
+- The client restores saved progress and waits for each save to succeed before advancing.
+- The session and cookie currently expire after 24 hours. This is an initial implementation default and should be revisited before public launch.
+
+## Remaining setup
+
+Configure `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in local `.env.local` and the Vercel server environment. The service-role key must never be committed or exposed to the browser. Then run lint, typecheck, production build and an end-to-end session test. The connected Supabase project is `curioMax` in `titusayomide18's Org`; `locallobby` was paused to free the Free-plan project slot.

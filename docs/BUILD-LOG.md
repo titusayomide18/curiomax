@@ -163,3 +163,11 @@ The Unfiltered You assessment currently runs client-side and produces a free det
 8. Update this log at the end of every coding session with changed files, decisions, verification, known issues and the next exact task.
 9. Keep user instructions practical and sequential for Windows PowerShell / VS Code.
 
+
+
+## Milestone 3C — Flutterwave checkout integration: IMPLEMENTED, LOCAL VERIFICATION PENDING
+- Added server-only Flutterwave checkout creation, provider transaction verification, webhook hash verification, callback handling and report generation/retrieval endpoints.
+- Added customer email capture and hosted checkout/report delivery UI to The Unfiltered You result screen.
+- Added pending checkout URL and customer email fields plus a unique pending-payment guard to the schema source; matching SQL has been applied to the Supabase project.
+- Checkout price comes from the server-side product catalogue (currently NGN 300 placeholder). Do not use live credentials or enable production checkout until pricing and launch policies are approved.
+- Local lint, typecheck, production build and Flutterwave sandbox tests are still required.

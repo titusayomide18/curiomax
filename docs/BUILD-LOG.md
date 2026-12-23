@@ -37,6 +37,24 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - `e4be206` — report presentation styles.
 - `ccb2ef7` — report specification update.
 
+**Milestone 3E — Payment entitlement and report-generation resilience: IMPLEMENTED; LOCAL VERIFICATION PENDING.**
+
+- [x] Added an atomic, server-role-only database function that creates/returns a paid-report entitlement only for a payment attempt already marked paid.
+- [x] Payment verification now ensures entitlement even when the attempt was marked paid by an earlier callback/webhook but entitlement creation previously failed.
+- [x] Concurrent callback/webhook verification converges on the same paid attempt and entitlement.
+- [x] Provider states such as pending no longer get incorrectly recorded as failed; only explicit failed/cancelled states are finalized as such.
+- [x] Added an atomic report-generation claim function with incrementing attempt counts and a five-minute stale-generation lease.
+- [x] Completion/failure updates are tied to the generation attempt number so an expired worker cannot overwrite a newer attempt.
+- [x] Verified both database functions are SECURITY INVOKER; anon/authenticated cannot execute them; service_role can.
+- [x] Supabase project security/performance/health issue checks returned no warning-or-higher findings.
+- [ ] User to pull and run typecheck, lint and production build.
+- [ ] Re-test existing paid report retrieval and a fresh sandbox payment after local checks. No new charge is needed to validate already-paid report access.
+
+**Milestone 3E commits**
+- `d1f3783` — payment entitlement idempotency and report generation lease logic.
+- `2e6c58c` — stale report generation recovery and attempt-scoped completion.
+- `ac9c4bb` — document database RPC functions in schema source.
+
 **Next after readability**
 1. Fix report-generation concurrency/idempotency edge cases and stale `generating` recovery.
 2. Reconcile payment verification idempotency so a verified payment always has a report entitlement, including after partial database failure.

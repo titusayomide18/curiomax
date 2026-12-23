@@ -40,7 +40,7 @@
 - Make webhook processing idempotent.
 - Browser redirects never prove payment and must not unlock content.
 
-## Suggested data entities
+## Paid report lifecycle\n- `payment_attempts` stores a server-created provider reference and immutable amount/currency snapshot. The browser cannot set price, currency, payment status or entitlement.\n- A payment becomes `paid` only after the server verifies provider reference, transaction ID, successful status, amount and currency. Webhook signature validation is required, and the webhook handler must re-verify with Flutterwave before granting value.\n- `paid_reports` stores one report per anonymous session and one report per payment attempt. A report is not generated or retrievable until its linked payment attempt is verified as paid.\n- Report generation state is persisted separately from payment state. A generation failure never reverses a verified payment or requires another charge; retries reuse the same entitlement.\n- Both tables have RLS enabled, no privileges for `anon` or `authenticated`, and server-only `service_role` access.\n\n## Suggested data entities
 - products: slug, title, status, price, currency, product config, AI key reference.
 - sessions: token hash, product slug, status, created_at, expires_at.
 - responses: session_id, answer payload, completion state.

@@ -14,6 +14,8 @@ export default function UnfilteredYou() {
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [sessionExists, setSessionExists] = useState(false);
+  const [hasSavedProgress, setHasSavedProgress] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const result = useMemo(() => answers.length === questions.length ? calculateResult(answers) : null, [answers]);
@@ -31,9 +33,13 @@ export default function UnfilteredYou() {
         setAnswers(restored);
         setCurrent(Math.min(restored.length, questions.length - 1));
         setSessionExists(true);
+        setHasSavedProgress(restored.length > 0);
         if (saved.complete && restored.length === questions.length) setStage("result");
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setCheckingSession(false);
+      });
     return () => { active = false; };
   }, []);
 
@@ -108,6 +114,7 @@ export default function UnfilteredYou() {
     setAnswers([]);
     setCurrent(0);
     setSessionExists(false);
+    setHasSavedProgress(false);
     setError("");
     setStage("intro");
   }
@@ -145,7 +152,9 @@ export default function UnfilteredYou() {
               <div><span className="detail-icon">02</span><span>Go with your first instinct</span></div>
               <div><span className="detail-icon">03</span><span>Get a personal snapshot at the end</span></div>
             </div>
-            <button className="assessment-primary" onClick={startExperience} disabled={saving}>{saving ? "Starting..." : "Start the experience"} <ArrowRight size={16} /></button>
+            <button className="assessment-primary" onClick={startExperience} disabled={saving || checkingSession}>
+              {checkingSession ? "Checking your progress..." : saving ? "Starting..." : hasSavedProgress ? "Continue your experience" : "Start the experience"} <ArrowRight size={16} />
+            </button>
             {error && <p role="alert" className="privacy-note">{error}</p>}
             <div className="privacy-note">No account needed. Your answers are saved securely to this anonymous session, which remains active for up to 24 hours.</div>
           </section>

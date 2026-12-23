@@ -45,6 +45,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] Rate-limit bucket keys are HMAC digests; raw IP addresses and session IDs are not stored.
 - [x] Added IP and anonymous-session limits for session creation, answer reads/writes, checkout, report reads/generation and payment callbacks.
 - [x] Protected routes fail closed if the rate-limit service is unavailable or a trusted production client IP cannot be identified.
+- [x] Payment callback verification and failed/cancelled state updates are bound to the owning anonymous session.
 - [x] Added streamed request-body byte limits for checkout, answer updates and signed Flutterwave webhooks.
 - [x] Kept Flutterwave webhooks exempt from IP limits so provider retries are not blocked; signature verification and provider-side transaction verification remain mandatory.
 - [x] Added opportunistic cleanup of rate-limit state older than 48 hours.

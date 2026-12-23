@@ -157,6 +157,15 @@ export function verifyFlutterwaveWebhookHash(received: string | null) {
 }
 
 export async function verifyFlutterwavePaymentByReference(reference: string, expectedSessionId?: string) {
+  const attempts = await db<PaymentAttempt[]>(
+    `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&select=id,session_id,status&limit=1`
+  );
+  const attempt = attempts[0];
+  if (!attempt) throw new Error("Payment reference not found.");
+  if (expectedSessionId && attempt.session_id !== expectedSessionId) {
+    throw new Error("Payment does not belong to this session.");
+  }
+
   const result = await flutterwave<{
     id: number;
     tx_ref: string;
@@ -170,7 +179,7 @@ export async function verifyFlutterwavePaymentByReference(reference: string, exp
   if (result.status !== "successful") {
     if (result.status === "cancelled" || result.status === "failed") {
       await db(
-        `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&status=eq.pending`,
+        `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&session_id=eq.${encodeURIComponent(attempt.session_id)}&status=eq.pending`,
         {
           method: "PATCH",
           body: JSON.stringify({
@@ -316,9 +325,9 @@ export async function getPaidReportAnswers(sessionId: string) {
 }
 
 
-export async function markFlutterwavePaymentCancelled(reference: string) {
+export async function markFlutterwavePaymentCancelled(reference: string, sessionId: string) {
   await db(
-    `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&status=eq.pending`,
+    `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&session_id=eq.${encodeURIComponent(sessionId)}&status=eq.pending`,
     {
       method: "PATCH",
       body: JSON.stringify({ status: "cancelled", updated_at: new Date().toISOString() })

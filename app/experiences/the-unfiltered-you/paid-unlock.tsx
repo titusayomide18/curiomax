@@ -55,9 +55,9 @@ export default function PaidUnlock() {
       if (payload.status === "completed" && payload.report) {
         setReport(payload.report as Report);
         setStatus("Your report is ready.");
-      } else if (payload.status === "failed") {
+      } else if (payload.status === "failed" || !response.ok) {
         setRetry(true);
-        setStatus(payload.error ?? "Your purchase is safe. Please retry report generation.");
+        setStatus(payload.error ?? "Your purchase is safe. Please wait a moment and retry report generation.");
       } else {
         setStatus("Your payment is confirmed. Your report is being prepared. Refresh shortly.");
       }

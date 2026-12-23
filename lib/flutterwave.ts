@@ -109,7 +109,31 @@ export async function startFlutterwaveCheckout(email: string) {
     return { checkoutUrl: existing[0].checkout_url, reference: existing[0].provider_reference };
   }
   if (existing[0]) {
-    throw new Error("Your checkout is being prepared. Please wait a moment and try again.");
+    // The previous create-link request may have timed out after Flutterwave
+    // accepted it. Reconcile the same reference; never create a replacement
+    // merely because our database does not yet contain the hosted URL.
+    try {
+      const reconciliation = await verifyFlutterwavePaymentByReference(
+        existing[0].provider_reference,
+        session.id
+      );
+      if (reconciliation.status === "verified") {
+        throw new Error("Your payment is already confirmed. Refresh your report.");
+      }
+      if (reconciliation.status === "pending") {
+        throw new Error("Your checkout is still being confirmed. Please wait and try again shortly.");
+      }
+      // Explicit provider failure/cancellation has been confirmed and the
+      // attempt is now closed. A fresh attempt may be created below.
+    } catch (error) {
+      const remaining = await db<PaymentAttempt[]>(
+        `payment_attempts?id=eq.${existing[0].id}&status=eq.pending&select=id&limit=1`
+      ).catch(() => [existing[0]]);
+      if (remaining.length) {
+        if (error instanceof Error && error.message.includes("already confirmed")) throw error;
+        throw new Error("Your previous checkout is still being confirmed. Please wait before trying again.");
+      }
+    }
   }
 
   const reference = `cmx_${randomUUID().replace(/-/g, "")}`;

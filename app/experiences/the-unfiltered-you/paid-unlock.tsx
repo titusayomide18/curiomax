@@ -5,7 +5,17 @@ import { ArrowRight, CheckCircle2, LoaderCircle, ShieldCheck } from "lucide-reac
 import { experiences, formatPrice } from "@/products/catalog";
 
 type Report = {
-  identity: { title: string; subtitle: string };
+  identity: {
+    title: string;
+    subtitle: string;
+    dimensions: Array<{
+      key: "socialEnergy" | "decisionStyle" | "processingStyle" | "adaptability";
+      low: string;
+      high: string;
+      score: number;
+      description: string;
+    }>;
+  };
   corePattern: { heading: string; narrative: string };
   communication: { narrative: string; helpfulApproach: string; possibleMisread: string; practicalAdjustment: string };
   decisionMaking: { narrative: string; balancingQuestion: string };

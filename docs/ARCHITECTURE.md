@@ -50,3 +50,12 @@
 
 ## Implementation boundary
 First ship a polished responsive product-discovery frontend and maintainable Next.js scaffold. Add database, AI, and payment integrations in separate tested milestones.
+
+
+## Checkout implementation notes
+- Customer email is collected immediately before hosted checkout for the provider receipt; it does not create an account.
+- The server creates the amount/currency from the product catalogue, creates a unique transaction reference, and requests a Flutterwave Standard hosted checkout link.
+- The checkout URL is stored on the pending payment attempt so the same browser can resume an existing pending checkout rather than creating another one.
+- Redirect callbacks and signed webhooks both re-verify the transaction with Flutterwave before recording payment.
+- Report generation is requested only after a verified payment has created a paid-report entitlement. The report API is session-cookie protected.
+- Initial checkout amount is the catalogue's NGN 300 placeholder. This is for sandbox integration only; do not enable live payments until price, fees, refunds, support and retention terms are approved.

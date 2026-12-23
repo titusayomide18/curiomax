@@ -59,7 +59,7 @@ First ship a polished responsive product-discovery frontend and maintainable Nex
 - Checkout creation errors/timeouts are treated as ambiguous, not as proof of failure. The attempt remains pending and its original reference is reconciled with Flutterwave before any replacement attempt is allowed. If provider state cannot be confirmed, checkout remains blocked rather than risking a duplicate charge; this requires operational reconciliation.
 - Checkout links are configured to expire after 30 minutes and allow at most three failed payment retries. Once Flutterwave confirms a failed/cancelled transaction, the stored hosted link is disabled before the attempt is marked closed and a replacement can be created.
 - A session with an existing paid report or paid payment attempt cannot initiate another checkout.
-- Redirect callbacks and signed webhooks both re-verify the transaction with Flutterwave before recording payment.
+- Redirect callbacks and signed webhooks both re-verify the transaction with Flutterwave before recording payment. Signed webhook notifications for non-successful payment attempts are acknowledged without granting value; successful events are verified server-side.
 - Browser callbacks must match the anonymous session that owns the payment reference; failed/cancelled callback updates are session-scoped too.
 - Report generation is requested only after a verified payment has created a paid-report entitlement. The report API is session-cookie protected.
 - Initial checkout amount is the catalogue's NGN 300 placeholder. This is for sandbox integration only; do not enable live payments until price, fees, refunds, support and retention terms are approved.

@@ -7,6 +7,7 @@ do $$
 declare
   v_session uuid;
   v_attempt uuid;
+  v_deleted boolean;
 begin
   insert into public.experience_sessions (
     token_hash, product_slug, expires_at
@@ -42,7 +43,10 @@ begin
     'completed', '{}'::jsonb, 1, now() - interval '31 days'
   );
 
-  delete from public.experience_sessions where id = v_session;
+  v_deleted := public.delete_experience_session_data(v_session);
+  if not v_deleted then
+    raise exception 'Session deletion RPC did not report deletion';
+  end if;
 
   if exists (select 1 from public.experience_responses where session_id = v_session) then
     raise exception 'Assessment response was not cascaded';
@@ -54,6 +58,7 @@ begin
     select 1 from public.payment_attempts
     where id = v_attempt and session_id is null
       and status = 'paid' and provider_transaction_id is not null
+      and customer_email is null and checkout_url is null
   ) then
     raise exception 'Paid transaction evidence was not preserved';
   end if;

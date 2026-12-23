@@ -1,0 +1,62 @@
+# curioMax — Launch Readiness
+
+Last reviewed: 23 December 2026
+
+This checklist separates engineering completion from decisions that must be made by the product owner. A passing sandbox test is not permission to accept live payments.
+
+## Current release position
+
+The Unfiltered You is functionally implemented through anonymous sessions, saved answers, deterministic free results, paid AI reports, Flutterwave sandbox checkout, report recovery, abuse controls, deletion/retention, and spoiler-safe sharing.
+
+**Release status: NOT READY FOR LIVE PAYMENTS.** The remaining blockers are primarily commercial, operational, legal/contact, and production-environment decisions—not another experience build.
+
+## P0 — Must resolve before enabling live payments
+
+- [ ] Confirm the launch price and currency. The current NGN 300 catalogue value is explicitly a sandbox placeholder, not an approved retail price.
+- [ ] Confirm which countries/currencies are actually supported at launch. Do not advertise global payment availability based only on a global brand ambition.
+- [ ] Approve the refund/cancellation policy, including what happens when payment succeeds but report generation is delayed or repeatedly fails.
+- [ ] Provide the operating/business name and a monitored customer-support contact. Publish the contact method in the appropriate customer-facing policies.
+- [ ] Review and approve the Terms of Service and Privacy Policy for the actual operator, audience, jurisdictions, providers, retention, and customer rights. The current privacy page is an implementation draft and does not identify a controller/contact address.
+- [ ] Configure the production domain and NEXT_PUBLIC_APP_URL to the exact HTTPS origin.
+- [ ] Configure production Supabase, Groq and Flutterwave credentials in Vercel. Keep all secrets server-side; never put service-role, Groq or Flutterwave secret keys in NEXT_PUBLIC_* variables.
+- [ ] Configure the Flutterwave production webhook URL and secret hash, then verify webhook delivery and server-side transaction verification using the production account's supported process.
+- [ ] Confirm Vercel production deployment uses the intended branch and environment scopes; preview and development must not accidentally use live payment credentials.
+- [ ] Run the final production smoke test with a deliberately low-value controlled purchase, and verify the transaction in Flutterwave before public promotion.
+
+## P1 — Must pass before public promotion
+
+- [ ] Run typecheck, lint and production build on the final commit.
+- [ ] Verify the Open Graph image renders at the production URL and social preview metadata resolves against the production domain.
+- [ ] Test the full journey on a current Android browser and iPhone Safari: start, answer, refresh/resume, free result, checkout, return, paid report, share and delete.
+- [ ] Test desktop share/download fallback and mobile native share sheet.
+- [ ] Verify the checkout amount/currency, customer receipt email, merchant display name and statement descriptor shown by Flutterwave.
+- [ ] Verify the privacy page, retention language and deletion control are accessible before and after purchase.
+- [ ] Confirm production error monitoring and payment reconciliation ownership. Unresolved provider states intentionally block replacement checkout; someone must be responsible for dashboard reconciliation.
+- [ ] Prepare a support runbook for: paid but report pending, duplicate webhook, customer closes checkout, ambiguous checkout creation, refund request, and deletion blocked by unresolved payment.
+- [ ] Verify the public catalogue marks only genuinely available experiences as live. Keep future experiences clearly unavailable.
+
+## P2 — After controlled launch
+
+- [ ] Track funnel events without collecting answer content: experience start, completion, checkout opened, verified payment, report completed, share action and deletion.
+- [ ] Track payment conversion, report-generation failure rate, provider fees, AI cost per completed paid report, refund rate and share rate.
+- [ ] Set alert thresholds and a daily reconciliation routine before increasing traffic.
+- [ ] Review the first real customer support cases and funnel data before changing price or building another experience.
+
+## Current implementation facts
+
+- First experience: The Unfiltered You; 12 questions and a non-clinical self-reflection snapshot.
+- Payment provider: Flutterwave hosted checkout; current tested integration is sandbox.
+- Current catalogue amount: NGN 300, placeholder only.
+- Anonymous sessions; no customer account required.
+- Free snapshot and paid report data retention/deletion are documented in the privacy page and architecture handoff.
+- The report is generated only after server-side payment verification and is persisted for recovery.
+- Share card and share URL contain no answer, archetype, score, email or session identifier.
+
+## Owner decisions still needed
+
+Engineering can prepare the deployment and test process, but must not invent these business choices:
+
+1. Approved launch price and supported payment currencies/countries.
+2. Legal/operator name and customer-support contact.
+3. Refund/cancellation policy and report-failure remedy.
+4. Whether the first launch is Nigeria-only or supports a defined set of international markets.

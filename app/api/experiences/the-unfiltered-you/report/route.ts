@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   try {
     const ipLimit = await enforceApiRateLimit(request, {
       scope: "report-generate",
-      ipLimit: { limit: 6, windowSeconds: 600 }
+      ipLimit: { limit: 10, windowSeconds: 600 }
     });
     if (!ipLimit.allowed) return rateLimitResponse(ipLimit.retryAfterSeconds);
 
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
     const sessionLimit = await enforceApiRateLimit(request, {
       scope: "report-generate",
       sessionId: session.id,
-      sessionLimit: { limit: 3, windowSeconds: 600 }
+      sessionLimit: { limit: 5, windowSeconds: 600 }
     });
     if (!sessionLimit.allowed) return rateLimitResponse(sessionLimit.retryAfterSeconds);
 

@@ -2,27 +2,52 @@
 
 This is the durable project handoff. Update it at the end of every coding session so work can continue in a fresh chat or with another coding assistant.
 
-## Current milestone
-**Milestone 3B — Anonymous sessions and answer persistence: COMPLETE**
+## Current status — 2026-12-23
 
-- [x] Fixed Supabase REST response handling so successful empty `return=minimal` responses are not incorrectly parsed as JSON.
-- [x] User verified that answer persistence succeeds (`PUT 200`) and saved answers can be retrieved after refresh (`GET 200`).
-- [x] Improved the intro state to wait for session restoration and show “Continue your experience” when saved progress exists.
-- [x] User verified the returning-user button and resume flow work correctly.
-- [ ] Run final lint, typecheck and production build after the latest changes; deeper session isolation, expiry and abuse tests remain pre-launch work.
-- [ ] Configure production Vercel environment variables before deployment.
+**Milestone 3B — Anonymous sessions and answer persistence: COMPLETE and user-verified.**
 
-- [x] Inspected the current repository and the latest assessment/product contracts.
-- [x] Created dedicated `curioMax` Supabase project in `titusayomide18's Org` on the Free plan (London / `eu-west-2`); paused `locallobby` with user approval to free the project slot.
-- [x] Reviewed current Supabase anonymous-auth, SSR, RLS and security guidance. Chose application-managed opaque sessions rather than Supabase anonymous Auth users to preserve the existing HTTP-only-cookie architecture.
-- [x] Added `docs/SESSION-PERSISTENCE-DESIGN.md`.
-- [x] Added reviewable SQL draft at `supabase/schema.sql`.
-- [x] Applied `supabase/schema.sql`; verified both tables, RLS and role privileges.
-- [x] Added server-only REST helper, opaque cookie/session creation route, answer GET/PUT routes and client-side save/restore integration.
-- [ ] Configure local and Vercel `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
-- [ ] Run lint, typecheck, production build and end-to-end tests for session isolation, expiry, answer validation and unauthorized access.
+- [x] Anonymous server-managed session creation and HTTP-only cookie.
+- [x] Validated answer persistence and deterministic result snapshot.
+- [x] Refresh recovery and “Continue your experience” flow.
+- [x] User confirmed persistence and resume work. Do not repeat these tests without a relevant code change.
 
-## Milestone 3C — Paid report and payment foundation: IN PROGRESS\n\n- [x] Added `payment_attempts` and `paid_reports` tables to the Supabase project.\n- [x] Verified both tables have RLS enabled; `anon` and `authenticated` cannot select; `service_role` can select.\n- [x] Added a server-only Groq report generator using strict JSON Schema output, application-level validation, one repair attempt and deterministic identity attachment.\n- [x] Added unique provider references, unique transaction IDs, one report per session, and one report per payment attempt.\n- [x] Added status and completion consistency constraints.\n- [ ] Implement server-side Flutterwave checkout creation, webhook signature verification and transaction verification.\n- [ ] Configure `GROQ_API_KEY` locally and test report generation against representative answer patterns.\n- [ ] Connect report generation to the verified-payment lifecycle with persisted idempotency and report retrieval.\n- [ ] Confirm launch price/currency and retention/deletion policy before enabling checkout publicly.\n\n## Latest Milestone 3B notes
+**Milestone 3C — Paid report and payment lifecycle: FIRST END-TO-END SANDBOX TEST PASSED.**
+
+- [x] Supabase `payment_attempts` and `paid_reports` tables created with RLS and service-role-only access.
+- [x] Groq structured-output report generator implemented with runtime validation and a repair attempt.
+- [x] Flutterwave hosted checkout, callback verification and webhook verification implemented.
+- [x] Verified payment creates a report entitlement; report generation can be retried without another charge.
+- [x] User completed a sandbox checkout and confirmed the full report displayed successfully on 2026-12-23.
+- [x] User feedback: the report was too long and could overwhelm some readers.
+- [ ] Latest report-readability changes below still require local typecheck, lint, build and browser review.
+
+**Milestone 3D — Report readability: IMPLEMENTATION PUSHED, LOCAL VERIFICATION PENDING.**
+
+- [x] Reworked the report page into a summary-first experience.
+- [x] Added the four dimension indicators and surfaced the four practical playbook actions near the top.
+- [x] Moved communication, decision-making, strengths and friction-point explanations into collapsed-by-default sections.
+- [x] Reduced the generation target from 700–1,000 words to approximately 400–550 words and tightened runtime field limits.
+- [x] Updated the report specification to reflect progressive disclosure.
+- [ ] User to pull latest main, run checks, and inspect the report on desktop and mobile.
+- [ ] If the layout feels right, test a newly generated report. Existing stored reports retain their old content and will not be regenerated automatically.
+
+**Latest commits for Milestone 3D**
+- `166f0dc` — summary-first report layout and expandable detail sections.
+- `69c6219` — concise Groq output target and stricter field limits.
+- `e4be206` — report presentation styles.
+- `ccb2ef7` — report specification update.
+
+**Next after readability**
+1. Fix report-generation concurrency/idempotency edge cases and stale `generating` recovery.
+2. Reconcile payment verification idempotency so a verified payment always has a report entitlement, including after partial database failure.
+3. Add rate limiting, abuse protection and operational logging that never records secrets or raw answers.
+4. Decide retention/deletion, production price/currency and refund/support terms before live payments.
+5. Configure Vercel production environment and complete production smoke tests.
+
+The user works in VS Code on Windows / PowerShell. Project path:
+`C:\Users\ayomi\Documents\Code Projects\curioMax\curiomax`.
+
+## Latest Milestone 3B notes
 - The session token is 256-bit random data; only its SHA-256 digest is stored in Postgres.
 - The browser receives only an HTTP-only, SameSite=Lax cookie (Secure in production).
 - Session and answer tables have RLS enabled and no Data API privileges for `anon` or `authenticated`; trusted server access uses the server-only service role.

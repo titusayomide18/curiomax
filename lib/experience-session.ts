@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 
 const COOKIE_NAME = "cmx_experience_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24;
+const SESSION_COOKIE_TTL_SECONDS = 60 * 60 * 24 * 31;
 
 type SessionRow = {
   id: string;
@@ -82,7 +83,7 @@ export async function createExperienceSession(productSlug: string) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: SESSION_TTL_SECONDS
+    maxAge: SESSION_COOKIE_TTL_SECONDS
   });
 
   return session;
@@ -95,10 +96,35 @@ export async function getExperienceSession(productSlug: string) {
 
   const tokenHash = hashToken(token);
   const rows = await supabaseRequest<SessionRow[]>(
-    `experience_sessions?token_hash=eq.${encodeURIComponent("\\x" + tokenHash)}&product_slug=eq.${encodeURIComponent(productSlug)}&status=eq.active&expires_at=gt.${encodeURIComponent(new Date().toISOString())}&select=id,product_slug,status,expires_at&limit=1`
+    `experience_sessions?token_hash=eq.${encodeURIComponent("\\x" + tokenHash)}&product_slug=eq.${encodeURIComponent(productSlug)}&status=eq.active&select=id,product_slug,status,expires_at&limit=1`
   );
+  const session = rows[0];
+  if (!session) return null;
 
-  return rows[0] ?? null;
+  const now = Date.now();
+  if (new Date(session.expires_at).getTime() > now) return session;
+
+  // Free sessions expire after 24 hours. A verified purchaser can continue
+  // accessing the report for 30 days after payment without extending unpaid
+  // sessions or allowing a client-supplied session ID to authorize access.
+  const paidAttempts = await supabaseRequest<Array<{ verified_at: string }>>(
+    `payment_attempts?session_id=eq.${encodeURIComponent(session.id)}&status=eq.paid&select=verified_at&order=verified_at.desc&limit=1`
+  );
+  const verifiedAt = paidAttempts[0]?.verified_at;
+  if (!verifiedAt) return null;
+
+  const paidExpiry = new Date(new Date(verifiedAt).getTime() + 30 * 24 * 60 * 60 * 1000);
+  if (paidExpiry.getTime() <= now) return null;
+
+  const updated = await supabaseRequest<SessionRow[]>(
+    `experience_sessions?id=eq.${encodeURIComponent(session.id)}&status=eq.active`,
+    {
+      method: "PATCH",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ expires_at: paidExpiry.toISOString() })
+    }
+  );
+  return updated[0] ?? { ...session, expires_at: paidExpiry.toISOString() };
 }
 
 export async function getExperienceSessionForDataDeletion() {

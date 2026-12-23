@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, LoaderCircle, ShieldCheck } from "lucide-react";
 import { experiences, formatPrice } from "@/products/catalog";
@@ -192,7 +193,7 @@ export default function PaidUnlock() {
         {busy ? "Please wait..." : "Unlock my report · " + formatPrice(product.price, product.currency)} <ArrowRight size={16} />
       </button>
       <div className="unlock-trust"><ShieldCheck size={15} /> Secure checkout hosted by Flutterwave. No curioMax account or subscription.</div>
-      <div className="unlock-trust"><a href="/privacy">Privacy and data retention</a></div>
+      <div className="unlock-trust"><Link href="/privacy">Privacy and data retention</Link></div>
       {status && <p className="privacy-note" role="status">{busy && <LoaderCircle size={14} />} {status}</p>}
       {retry && <button className="assessment-back" onClick={generateReport}>Retry report generation</button>}
       <div className="unlock-trust"><CheckCircle2 size={14} /> Your report is unlocked only after payment verification. A report-generation retry never charges you again.</div>

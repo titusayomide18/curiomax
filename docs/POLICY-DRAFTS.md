@@ -4,13 +4,14 @@
 Prepared: 23 December 2026  
 Applies initially to: curioMax / MaxFlow Codes, Nigeria-first launch
 
-These drafts are working material, not legal advice or a representation of regulatory compliance. Do not publish them until the legal operator identity, address/place of business, final provider data flows, payment-provider production terms and applicable Nigerian legal requirements have been verified.
+These drafts are working material, not legal advice or a representation of regulatory compliance. The operator's legal name has now been supplied, but do not publish them until the approved address/place of business, final provider data flows, payment-provider production terms and applicable Nigerian legal requirements have been verified.
 
 ## Known operating details
 
 - Product brand: curioMax
 - Public-facing operating/brand name: MaxFlow Codes
-- Operating arrangement: initially under the owner's existing personal identity; no separate registered entity is being claimed.
+- Legal operator: **Titus Ayomide**.
+- Operating arrangement: initially under Titus Ayomide's existing personal identity; no separate registered entity is being claimed.
 - Support contact: maxflowcodes@gmail.com (owner confirmed access and regular monitoring)
 - Initial market: Nigeria
 - Initial paid experience: The Unfiltered You
@@ -22,8 +23,7 @@ These drafts are working material, not legal advice or a representation of regul
 
 ## Required details still missing
 
-1. **Legal operator name:** the exact legal name of the individual responsible for operating the service. MaxFlow Codes is a brand name and must not be substituted for the legal identity where disclosure is required.
-2. **Residence or place-of-business address:** the address or location that must be disclosed under applicable law. Confirm the appropriate public-facing business address with Nigerian counsel; do not publish a private residential address without considering privacy and safety.
+1. **Residence or place-of-business address:** the address or location that must be disclosed under applicable law. Confirm the appropriate public-facing business address with Nigerian counsel; do not publish a private residential address without considering privacy and safety.
 3. **Provider processing and international transfers:** confirm the applicable Vercel, Supabase, Groq and Flutterwave contracting entities, processing locations, transfer arrangements and current terms.
 4. **Final refund handling:** confirm the operational process, who executes refunds in Flutterwave, reconciliation evidence and customer response expectations.
 5. **Age and eligibility:** confirm any age restrictions or parental-consent requirements applicable to this service and payment flow.
@@ -38,7 +38,7 @@ These drafts are working material, not legal advice or a representation of regul
 
 curioMax is an online collection of interactive digital experiences operated under the public-facing brand **MaxFlow Codes**.
 
-**Legal data controller/operator:** [INSERT EXACT LEGAL NAME]  
+**Legal data controller/operator:** Titus Ayomide  
 **Residence or place of business:** [INSERT APPROVED ADDRESS / LOCATION]  
 **Privacy and support contact:** [maxflowcodes@gmail.com]
 
@@ -122,7 +122,7 @@ We apply technical and organisational safeguards designed to restrict access to 
 We may update this notice when the service or its processing changes. The current version and its effective date will be published on this page.
 
 Privacy questions and requests: **maxflowcodes@gmail.com**  
-Data controller/operator: [INSERT EXACT LEGAL NAME]  
+Data controller/operator: Titus Ayomide  
 Residence or place of business: [INSERT APPROVED ADDRESS / LOCATION]
 
 ---
@@ -135,7 +135,7 @@ Residence or place of business: [INSERT APPROVED ADDRESS / LOCATION]
 
 These terms apply to your use of curioMax, an online collection of interactive digital experiences operated under the public-facing brand **MaxFlow Codes**.
 
-**Legal operator:** [INSERT EXACT LEGAL NAME]  
+**Legal operator:** Titus Ayomide  
 **Residence or place of business:** [INSERT APPROVED ADDRESS / LOCATION]  
 **Contact:** maxflowcodes@gmail.com
 
@@ -237,7 +237,8 @@ This policy does not exclude or limit any mandatory rights under Nigerian consum
 
 ## Publication checklist
 
-- [ ] Insert exact legal operator name and approved residence/place-of-business disclosure.
+- [x] Insert legal operator name: Titus Ayomide.
+- [ ] Confirm and insert approved residence/place-of-business disclosure.
 - [ ] Obtain Nigerian legal review of the Privacy Policy, Terms and refund language.
 - [ ] Confirm age/eligibility rules.
 - [ ] Confirm actual provider contracting entities, data processing locations, international transfers and current privacy terms.

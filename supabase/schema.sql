@@ -175,7 +175,7 @@ begin
   values (
     payment.session_id, payment.id, payment.product_slug, 'pending'
   )
-  on conflict (session_id) do nothing;
+  on conflict on constraint paid_reports_session_id_key do nothing;
 
   select * into report
   from public.paid_reports

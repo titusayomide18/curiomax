@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, RotateCcw, Sparkles } from "lucide-react";
 import { calculateResult, dimensions, questions, type Dimension } from "@/products/unfiltered-you";
 
@@ -13,7 +13,28 @@ export default function UnfilteredYou() {
   const [stage, setStage] = useState<Stage>("intro");
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
+  const [sessionExists, setSessionExists] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const result = useMemo(() => answers.length === questions.length ? calculateResult(answers) : null, [answers]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/experiences/the-unfiltered-you/answers", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) return null;
+        return response.json() as Promise<{ answers: Record<string, number>; complete: boolean }>;
+      })
+      .then((saved) => {
+        if (!active || !saved) return;
+        const restored = questions.map((item) => saved.answers[item.id]).filter((value) => value !== undefined);
+        setAnswers(restored);
+        setSessionExists(true);
+        if (saved.complete && restored.length === questions.length) setStage("result");
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   const question = questions[current];
   const selected = answers[current];
@@ -27,13 +48,51 @@ export default function UnfilteredYou() {
     });
   }
 
-  function next() {
-    if (selected === undefined) return;
-    if (current === questions.length - 1) {
-      setStage("result");
-      return;
+  async function startExperience() {
+    setError("");
+    if (!sessionExists) {
+      setSaving(true);
+      try {
+        const response = await fetch("/api/experiences/the-unfiltered-you/session", { method: "POST" });
+        if (!response.ok) throw new Error("We couldn't start your session. Please try again.");
+        setSessionExists(true);
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "Unable to start. Please try again.");
+        setSaving(false);
+        return;
+      }
+      setSaving(false);
     }
-    setCurrent((value) => value + 1);
+    setStage("quiz");
+  }
+
+  async function next() {
+    if (selected === undefined || saving) return;
+    const nextAnswers = [...answers];
+    nextAnswers[current] = selected;
+    const complete = current === questions.length - 1;
+    const answerMap = Object.fromEntries(
+      questions.flatMap((item, index) => nextAnswers[index] === undefined ? [] : [[item.id, nextAnswers[index]]])
+    );
+
+    setSaving(true);
+    setError("");
+    try {
+      const response = await fetch("/api/experiences/the-unfiltered-you/answers", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answers: answerMap, complete })
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "We couldn't save your answer. Please try again.");
+      setAnswers(nextAnswers);
+      if (complete) setStage("result");
+      else setCurrent((value) => value + 1);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "We couldn't save your answer. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   function back() {
@@ -47,6 +106,8 @@ export default function UnfilteredYou() {
   function restart() {
     setAnswers([]);
     setCurrent(0);
+    setSessionExists(false);
+    setError("");
     setStage("intro");
   }
 
@@ -83,8 +144,9 @@ export default function UnfilteredYou() {
               <div><span className="detail-icon">02</span><span>Go with your first instinct</span></div>
               <div><span className="detail-icon">03</span><span>Get a personal snapshot at the end</span></div>
             </div>
-            <button className="assessment-primary" onClick={() => setStage("quiz")}>Start the experience <ArrowRight size={16} /></button>
-            <div className="privacy-note">No account needed. Your answers stay in this browser for this experience.</div>
+            <button className="assessment-primary" onClick={startExperience} disabled={saving}>{saving ? "Starting..." : "Start the experience"} <ArrowRight size={16} /></button>
+            {error && <p role="alert" className="privacy-note">{error}</p>}
+            <div className="privacy-note">No account needed. Your answers are saved securely to this anonymous session, which remains active for up to 24 hours.</div>
           </section>
         )}
 
@@ -110,10 +172,11 @@ export default function UnfilteredYou() {
                 );
               })}
             </div>
+            {error && <p role="alert" className="privacy-note">{error}</p>}
             <div className="question-footer">
               <button className="assessment-back" onClick={back}><ArrowLeft size={15} /> Back</button>
-              <button className="assessment-primary" onClick={next} disabled={selected === undefined}>
-                {current === questions.length - 1 ? "Reveal my snapshot" : "Continue"} <ArrowRight size={16} />
+              <button className="assessment-primary" onClick={next} disabled={selected === undefined || saving}>
+                {saving ? "Saving..." : current === questions.length - 1 ? "Reveal my snapshot" : "Continue"} <ArrowRight size={16} />
               </button>
             </div>
           </section>
@@ -149,7 +212,7 @@ export default function UnfilteredYou() {
                 );
               })}
               <div className="watch-card"><span>ONE THING TO WATCH</span><p>{result.watchFor}</p></div>
-              <div className="preview-note"><strong>This is your free snapshot.</strong> A deeper personalised report is planned for the full curioMax experience. Payment and extended reports are not available yet.</div>
+              <div className="preview-note"><strong>This is your free snapshot.</strong> Your answers and free snapshot are saved to this anonymous session. The paid personalised report is not available yet.</div>
             </div>
 
             <div className="result-actions">

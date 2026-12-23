@@ -101,6 +101,56 @@ export async function getExperienceSession(productSlug: string) {
   return rows[0] ?? null;
 }
 
+export async function deleteExperienceSessionData() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(COOKIE_NAME)?.value;
+
+  if (!token) {
+    cookieStore.delete(COOKIE_NAME);
+    return { deleted: false };
+  }
+
+  const tokenHash = hashToken(token);
+  const sessions = await supabaseRequest<SessionRow[]>(
+    `experience_sessions?token_hash=eq.${encodeURIComponent("\\x" + tokenHash)}&product_slug=eq.the-unfiltered-you&status=in.(active,revoked)&select=id&limit=1`
+  );
+  const session = sessions[0];
+
+  if (!session) {
+    cookieStore.delete(COOKIE_NAME);
+    return { deleted: false };
+  }
+
+  const paidAttempts = await supabaseRequest<Array<{ id: string }>>(
+    `payment_attempts?session_id=eq.${encodeURIComponent(session.id)}&status=eq.paid&select=id`
+  );
+
+  await supabaseRequest(
+    `experience_sessions?id=eq.${encodeURIComponent(session.id)}`,
+    { method: "DELETE" }
+  );
+
+  // The payment attempt is retained for financial reconciliation, but its
+  // session association and customer-facing checkout metadata are removed.
+  if (paidAttempts.length) {
+    const ids = paidAttempts.map((attempt) => attempt.id).join(",");
+    await supabaseRequest(
+      `payment_attempts?id=in.(${ids})`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({
+          customer_email: null,
+          checkout_url: null,
+          updated_at: new Date().toISOString()
+        })
+      }
+    );
+  }
+
+  cookieStore.delete(COOKIE_NAME);
+  return { deleted: true };
+}
+
 export async function readExperienceResponse(sessionId: string) {
   const rows = await supabaseRequest<Array<{
     answers: Record<string, number>;

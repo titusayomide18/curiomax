@@ -88,7 +88,7 @@ export async function getExperienceSession(productSlug: string) {
 
   const tokenHash = hashToken(token);
   const rows = await supabaseRequest<SessionRow[]>(
-    `experience_sessions?token_hash=eq.\\x${tokenHash}&product_slug=eq.${encodeURIComponent(productSlug)}&status=eq.active&expires_at=gt.${encodeURIComponent(new Date().toISOString())}&select=id,product_slug,status,expires_at&limit=1`
+    `experience_sessions?token_hash=eq.${encodeURIComponent("\\x" + tokenHash)}&product_slug=eq.${encodeURIComponent(productSlug)}&status=eq.active&expires_at=gt.${encodeURIComponent(new Date().toISOString())}&select=id,product_slug,status,expires_at&limit=1`
   );
 
   return rows[0] ?? null;

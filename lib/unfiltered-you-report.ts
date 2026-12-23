@@ -157,7 +157,11 @@ NON-NEGOTIABLE RULES
 - Everyday examples must be hypothetical illustrations, never claims that an event happened to the reader.
 - Be warm, candid, natural and concrete. Avoid generic AI filler, repetitive caveats and inflated praise.
 - Suggestions must be practical, low-risk and directly connected to the supplied answer pattern.
-- Write approximately 700–1,000 words across the narrative sections. Keep each section skimmable.
+- Keep the complete report concise: target approximately 400–550 words across all sections, excluding labels. Prioritise the most useful observations; do not fill space or repeat the same insight.
+- Keep the core pattern to 70–100 words; communication to 60–85 words plus three short practical lines; decision-making to 50–75 words plus one short question.
+- Keep each strength explanation to 25–40 words, each illustration to one short sentence, and each overuse risk to one short sentence.
+- Keep each friction point to 25–45 words plus one concise counter-move. Keep each playbook action and reason to one or two short sentences.
+- Use short paragraphs and plain language. The reader should be able to understand the main takeaways in a few minutes.
 - Return only the JSON object matching the supplied schema. No markdown fences or commentary.
 
 CONTENT REQUIREMENTS
@@ -214,9 +218,9 @@ function validateReport(value: unknown): { report: UnfilteredYouPaidReportConten
     if (!isRecord(item)) errors.push("strengthsInPractice[" + index + "] must be an object");
     return {
       strength: readString(row.strength, "strengthsInPractice[" + index + "].strength", 100, errors),
-      explanation: readString(row.explanation, "strengthsInPractice[" + index + "].explanation", 900, errors),
-      everydayIllustration: readString(row.everydayIllustration, "strengthsInPractice[" + index + "].everydayIllustration", 500, errors),
-      overuseRisk: readString(row.overuseRisk, "strengthsInPractice[" + index + "].overuseRisk", 500, errors)
+      explanation: readString(row.explanation, "strengthsInPractice[" + index + "].explanation", 320, errors),
+      everydayIllustration: readString(row.everydayIllustration, "strengthsInPractice[" + index + "].everydayIllustration", 220, errors),
+      overuseRisk: readString(row.overuseRisk, "strengthsInPractice[" + index + "].overuseRisk", 220, errors)
     };
   });
 
@@ -225,8 +229,8 @@ function validateReport(value: unknown): { report: UnfilteredYouPaidReportConten
     if (!isRecord(item)) errors.push("frictionPoints[" + index + "] must be an object");
     return {
       pattern: readString(row.pattern, "frictionPoints[" + index + "].pattern", 160, errors),
-      whyItMayAppear: readString(row.whyItMayAppear, "frictionPoints[" + index + "].whyItMayAppear", 700, errors),
-      counterMove: readString(row.counterMove, "frictionPoints[" + index + "].counterMove", 500, errors)
+      whyItMayAppear: readString(row.whyItMayAppear, "frictionPoints[" + index + "].whyItMayAppear", 320, errors),
+      counterMove: readString(row.counterMove, "frictionPoints[" + index + "].counterMove", 220, errors)
     };
   });
 
@@ -240,8 +244,8 @@ function validateReport(value: unknown): { report: UnfilteredYouPaidReportConten
     }
     return {
       area: (typeof area === "string" && allowedAreas.includes(area as typeof allowedAreas[number]) ? area : "communication") as UnfilteredYouPaidReportContent["playbook"][number]["area"],
-      action: readString(row.action, "playbook[" + index + "].action", 500, errors),
-      reason: readString(row.reason, "playbook[" + index + "].reason", 500, errors)
+      action: readString(row.action, "playbook[" + index + "].action", 240, errors),
+      reason: readString(row.reason, "playbook[" + index + "].reason", 240, errors)
     };
   });
   if (new Set(playbook.map((item) => item.area)).size !== 4 ||
@@ -253,16 +257,16 @@ function validateReport(value: unknown): { report: UnfilteredYouPaidReportConten
     schemaVersion: "1.0",
     corePattern: {
       heading: readString(core.heading, "corePattern.heading", 120, errors),
-      narrative: readString(core.narrative, "corePattern.narrative", 4_000, errors)
+      narrative: readString(core.narrative, "corePattern.narrative", 1_200, errors)
     },
     communication: {
-      narrative: readString(communication.narrative, "communication.narrative", 2_000, errors),
-      helpfulApproach: readString(communication.helpfulApproach, "communication.helpfulApproach", 700, errors),
-      possibleMisread: readString(communication.possibleMisread, "communication.possibleMisread", 700, errors),
-      practicalAdjustment: readString(communication.practicalAdjustment, "communication.practicalAdjustment", 700, errors)
+      narrative: readString(communication.narrative, "communication.narrative", 850, errors),
+      helpfulApproach: readString(communication.helpfulApproach, "communication.helpfulApproach", 300, errors),
+      possibleMisread: readString(communication.possibleMisread, "communication.possibleMisread", 300, errors),
+      practicalAdjustment: readString(communication.practicalAdjustment, "communication.practicalAdjustment", 300, errors)
     },
     decisionMaking: {
-      narrative: readString(decisions.narrative, "decisionMaking.narrative", 2_000, errors),
+      narrative: readString(decisions.narrative, "decisionMaking.narrative", 700, errors),
       balancingQuestion: readString(decisions.balancingQuestion, "decisionMaking.balancingQuestion", 300, errors)
     },
     strengthsInPractice: strengths,

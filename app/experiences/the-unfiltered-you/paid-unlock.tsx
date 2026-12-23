@@ -80,16 +80,93 @@ export default function PaidUnlock() {
   if (report) {
     return (
       <div className="paid-report">
-        <div className="panel-eyebrow">YOUR PERSONAL REPORT</div>
-        <h2>{report.identity.title}</h2>
-        <p>{report.identity.subtitle}</p>
-        <section><h3>{report.corePattern.heading}</h3><p>{report.corePattern.narrative}</p></section>
-        <section><h3>How you communicate</h3><p>{report.communication.narrative}</p><p><strong>What helps:</strong> {report.communication.helpfulApproach}</p><p><strong>What may be misread:</strong> {report.communication.possibleMisread}</p><p><strong>A useful adjustment:</strong> {report.communication.practicalAdjustment}</p></section>
-        <section><h3>How you make decisions</h3><p>{report.decisionMaking.narrative}</p><p><strong>Ask yourself:</strong> {report.decisionMaking.balancingQuestion}</p></section>
-        <section><h3>Your strengths in practice</h3>{report.strengthsInPractice.map((item) => <article key={item.strength}><h4>{item.strength}</h4><p>{item.explanation}</p><p>{item.everydayIllustration}</p><p><strong>Watch the balance:</strong> {item.overuseRisk}</p></article>)}</section>
-        <section><h3>Friction points to watch</h3>{report.frictionPoints.map((item) => <article key={item.pattern}><h4>{item.pattern}</h4><p>{item.whyItMayAppear}</p><p><strong>Try this:</strong> {item.counterMove}</p></article>)}</section>
-        <section><h3>Your personal playbook</h3>{report.playbook.map((item) => <article key={item.area}><h4>{item.area}</h4><p>{item.action}</p><p>{item.reason}</p></article>)}</section>
-        <section><h3>A note to remember</h3><p>{report.identityCard.atYourBestWhen}</p><p>{report.identityCard.remember}</p></section>
+        <header className="paid-report-header">
+          <div className="panel-eyebrow">YOUR PERSONAL REPORT</div>
+          <h2>{report.identity.title}</h2>
+          <p>{report.identity.subtitle}</p>
+        </header>
+
+        <section className="paid-report-summary">
+          <div className="panel-eyebrow">THE SHORT VERSION</div>
+          <h3>{report.corePattern.heading}</h3>
+          <p>{report.corePattern.narrative}</p>
+        </section>
+
+        <section className="paid-report-dimensions">
+          <h3>Your four dimensions</h3>
+          <p className="paid-report-section-intro">A snapshot of the tendencies reflected in your answers.</p>
+          {report.identity.dimensions.map((dimension) => (
+            <div className="paid-dimension" key={dimension.key}>
+              <div className="paid-dimension-heading">
+                <strong>{dimension.key === "socialEnergy" ? "Social energy" : dimension.key === "decisionStyle" ? "Decision style" : dimension.key === "processingStyle" ? "Processing style" : "Adaptability"}</strong>
+                <span>{dimension.score}%</span>
+              </div>
+              <div className="paid-dimension-track">
+                <span style={{ width: dimension.score + "%" }} />
+              </div>
+              <div className="paid-dimension-labels"><span>{dimension.low}</span><span>{dimension.high}</span></div>
+            </div>
+          ))}
+        </section>
+
+        <section className="paid-report-playbook">
+          <div className="panel-eyebrow">PUT IT INTO PRACTICE</div>
+          <h3>Four things worth trying</h3>
+          <div className="paid-playbook-grid">
+            {report.playbook.map((item) => (
+              <article key={item.area}>
+                <span>{item.area}</span>
+                <h4>{item.action}</h4>
+                <p>{item.reason}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="paid-report-explore">
+          <div className="panel-eyebrow">EXPLORE THE DETAILS</div>
+          <p className="paid-report-section-intro">The deeper explanations are here when you want them. Open only the sections that interest you.</p>
+          <details>
+            <summary>How you communicate</summary>
+            <p>{report.communication.narrative}</p>
+            <p><strong>What helps:</strong> {report.communication.helpfulApproach}</p>
+            <p><strong>What may be misread:</strong> {report.communication.possibleMisread}</p>
+            <p><strong>A useful adjustment:</strong> {report.communication.practicalAdjustment}</p>
+          </details>
+          <details>
+            <summary>How you make decisions</summary>
+            <p>{report.decisionMaking.narrative}</p>
+            <p><strong>Ask yourself:</strong> {report.decisionMaking.balancingQuestion}</p>
+          </details>
+          <details>
+            <summary>Your strengths in practice</summary>
+            {report.strengthsInPractice.map((item) => (
+              <article key={item.strength}>
+                <h4>{item.strength}</h4>
+                <p>{item.explanation}</p>
+                <p><strong>For example:</strong> {item.everydayIllustration}</p>
+                <p><strong>Keep in balance:</strong> {item.overuseRisk}</p>
+              </article>
+            ))}
+          </details>
+          <details>
+            <summary>Friction points to watch</summary>
+            {report.frictionPoints.map((item) => (
+              <article key={item.pattern}>
+                <h4>{item.pattern}</h4>
+                <p>{item.whyItMayAppear}</p>
+                <p><strong>Try this:</strong> {item.counterMove}</p>
+              </article>
+            ))}
+          </details>
+        </section>
+
+        <section className="paid-report-reminder">
+          <div className="panel-eyebrow">A NOTE TO REMEMBER</div>
+          <p>{report.identityCard.atYourBestWhen}</p>
+          <p>{report.identityCard.remember}</p>
+          <p className="paid-report-disclaimer">This is a reflection based on your answers, not a clinical or scientifically validated assessment.</p>
+        </section>
       </div>
     );
   }

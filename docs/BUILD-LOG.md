@@ -70,25 +70,6 @@ This is the durable project handoff. Update it at the end of every coding sessio
 
 **Historical next-step list:** superseded by the completed Milestones 3G–3J and the current launch-readiness checklist in docs/LAUNCH-READINESS.md.
 
-## Milestone 3H — Paid-entitlement recovery and SQL regression coverage: LIVE SANDBOX RECOVERY VERIFIED
-
-- [x] Fixed ambiguous `ON CONFLICT (session_id)` using the explicit `paid_reports_session_id_key` constraint.
-- [x] Recovered the verified paid attempt's missing entitlement; report generation and retrieval both returned HTTP 200 without a second payment.
-- [x] Updated schema source and added a reproducible migration and SQL regression script.
-- [x] User confirmed typecheck, lint and production build passed.
-
-## Milestone 3G — Checkout retry and duplicate-purchase safeguards: IMPLEMENTED; LOCAL CHECKS PASSED
-
-- [x] Prevents a new checkout when the anonymous session already has a paid report or paid payment attempt.
-- [x] Ambiguous Flutterwave create-link failures/timeouts retain the original pending attempt and reference.
-- [x] Retries reconcile the same transaction reference; no replacement checkout is created while provider status is unknown or pending.
-- [x] Explicit failed/cancelled attempts have their hosted link disabled before closure and replacement.
-- [x] Hosted checkout sessions use a 30-minute provider-side duration and a maximum of three failed payment retries.
-- [x] Signed non-success webhook events do not enter the paid-entitlement path.
-- [x] User confirmed local typecheck, lint and production build passed.
-
-**Operational limitation:** an inconclusive provider lookup intentionally leaves an attempt pending and may require manual provider-dashboard reconciliation. Do not mark it failed until provider state and hosted-link closure are confirmed.
-
 ## Working directory
 
 `C:\Users\ayomi\Documents\Code Projects\curioMax\curiomax`
@@ -120,7 +101,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] Identified operator/support contact and refund/cancellation terms as live-payment blockers.
 - [x] User approved Nigeria-first as the initial launch market on 2026-12-23.
 - [ ] Confirm Flutterwave production eligibility, payment methods and settlement details for Nigeria.
-- [ ] Resolve legal/operator identity, support contact and refund policy.
+- [ ] Resolve exact public operator name, support contact and final refund wording/process.
 - [ ] Configure Vercel production environment and Flutterwave production webhook after the remaining decisions are approved.
 - [ ] Complete production-domain metadata, mobile/desktop QA and controlled live-payment smoke test.
 
@@ -146,3 +127,10 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] Do not promise a blanket change-of-mind refund for a successfully delivered digital report; preserve all rights required by applicable consumer law.
 - [ ] Define what constitutes reasonable recovery attempts, customer support/refund request channel, evidence/reconciliation steps and processing expectations.
 - [ ] Review and publish customer-facing refund/cancellation terms only after operator identity and support contact are established and applicable legal requirements are checked.
+
+## Milestone 3O — Initial operating identity (DECIDED; PUBLIC DETAILS PENDING)
+
+- [x] User chose to operate curioMax initially under their existing personal identity rather than a separate registered business identity.
+- [x] This is an initial operating choice, not a representation that all legal, tax, consumer-protection or payment-provider requirements have been satisfied.
+- [ ] Confirm the exact public-facing operator name and a monitored customer-support contact.
+- [ ] Verify applicable Nigerian requirements and Flutterwave production onboarding/merchant-display requirements before enabling live payments.

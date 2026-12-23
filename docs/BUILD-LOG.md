@@ -131,6 +131,8 @@ This is the durable project handoff. Update it at the end of every coding sessio
 ## Milestone 3O — Initial operating identity (DECIDED; PUBLIC DETAILS PENDING)
 
 - [x] User chose to operate curioMax initially under their existing personal identity rather than a separate registered business identity.
+- [x] User selected **MaxFlow Codes** as the public-facing operating/brand name.
+- [x] MaxFlow Codes is recorded as a trading/brand name, not represented as a separately registered legal entity.
 - [x] This is an initial operating choice, not a representation that all legal, tax, consumer-protection or payment-provider requirements have been satisfied.
-- [ ] Confirm the exact public-facing operator name and a monitored customer-support contact.
+- [ ] Confirm legally required operator details for customer-facing policies and a monitored customer-support contact.
 - [ ] Verify applicable Nigerian requirements and Flutterwave production onboarding/merchant-display requirements before enabling live payments.

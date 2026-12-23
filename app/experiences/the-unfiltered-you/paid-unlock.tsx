@@ -26,7 +26,7 @@ export default function PaidUnlock() {
   useEffect(() => {
     const payment = new URLSearchParams(window.location.search).get("payment");
     if (payment === "verified") void generateReport();
-    if (payment === "pending" || payment === "cancelled" || payment === "unverified") {
+    if (payment === "pending" || payment === "cancelled" || payment === "unverified" || payment === "failed") {
       void Promise.resolve().then(() => {
         setStatus(payment === "pending"
           ? "We're still confirming your payment. Refresh this page shortly."

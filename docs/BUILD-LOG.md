@@ -53,7 +53,8 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [x] Added opportunistic cleanup of rate-limit state older than 48 hours.
 - [x] Applied the Supabase migration and verified the atomic counter allows requests up to the configured threshold, rejects the next request and returns a retry interval.
 - [x] User pulled the latest main and confirmed `npm run typecheck`, `npm run lint` and `npm run build` all passed on 2026-12-23.
-- [ ] Run focused local browser/API smoke tests: confirm the existing paid report still retrieves, normal answer writes remain within the configured limit, and bounded-body/rate-limit responses behave correctly. No new payment is required.
+- [x] User confirmed the existing paid report still retrieves after the rate-limit changes, using the original browser session; no new payment was made.
+- [ ] Run an isolated local API smoke test for a normal answer write/read and oversized-body rejection. The database rate-limit RPC's allow/deny/retry behavior was already verified directly; avoid hammering the live route to force a 429.
 
 **Milestone 3F implementation commits**
 - `5087609` — add distributed rate limiter and bounded JSON reader.
@@ -68,7 +69,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 
 **Next after Milestone 3F verification**
 
-1. Complete focused local browser/API smoke tests; do not repeat the already-passed session persistence or payment purchase tests unless relevant code changes.
+1. Complete the isolated local API smoke test for answer write/read and 413 handling; do not repeat the already-passed session persistence, report retrieval or payment purchase tests unless relevant code changes.
 2. Review remaining callback/payment edge cases and logging.
 3. Decide retention/deletion, production price/currency, refund and support terms.
 4. Reconcile catalogue status and customer-facing availability copy.

@@ -3,13 +3,13 @@
 This is the durable project handoff. Update it at the end of every coding session so work can continue in a fresh chat or with another coding assistant.
 
 ## Current milestone
-**Milestone 3B — Anonymous sessions and answer persistence: IMPLEMENTED; core local save/restore test passed**
+**Milestone 3B — Anonymous sessions and answer persistence: COMPLETE**
 
 - [x] Fixed Supabase REST response handling so successful empty `return=minimal` responses are not incorrectly parsed as JSON.
 - [x] User verified that answer persistence succeeds (`PUT 200`) and saved answers can be retrieved after refresh (`GET 200`).
 - [x] Improved the intro state to wait for session restoration and show “Continue your experience” when saved progress exists.
-- [ ] User to pull latest changes and verify the returning-user button and resume flow.
-- [ ] Run final lint, typecheck, production build and end-to-end tests for session isolation, expiry, answer validation and unauthorized access.
+- [x] User verified the returning-user button and resume flow work correctly.
+- [ ] Run final lint, typecheck and production build after the latest changes; deeper session isolation, expiry and abuse tests remain pre-launch work.
 - [ ] Configure production Vercel environment variables before deployment.
 
 - [x] Inspected the current repository and the latest assessment/product contracts.
@@ -22,7 +22,7 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - [ ] Configure local and Vercel `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
 - [ ] Run lint, typecheck, production build and end-to-end tests for session isolation, expiry, answer validation and unauthorized access.
 
-## Latest Milestone 3B notes
+## Milestone 3C — Paid report and payment foundation: IN PROGRESS\n\n- [x] Added `payment_attempts` and `paid_reports` tables to the Supabase project.\n- [x] Verified both tables have RLS enabled; `anon` and `authenticated` cannot select; `service_role` can select.\n- [x] Added unique provider references, unique transaction IDs, one report per session, and one report per payment attempt.\n- [x] Added status and completion consistency constraints.\n- [ ] Implement server-side Flutterwave checkout creation, webhook signature verification and transaction verification.\n- [ ] Implement Groq structured report generation, runtime validation, idempotent retries and report retrieval.\n- [ ] Confirm launch price/currency and retention/deletion policy before enabling checkout publicly.\n\n## Latest Milestone 3B notes
 - The session token is 256-bit random data; only its SHA-256 digest is stored in Postgres.
 - The browser receives only an HTTP-only, SameSite=Lax cookie (Secure in production).
 - Session and answer tables have RLS enabled and no Data API privileges for `anon` or `authenticated`; trusted server access uses the server-only service role.

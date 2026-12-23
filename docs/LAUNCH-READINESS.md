@@ -12,11 +12,12 @@ The Unfiltered You is functionally implemented through anonymous sessions, saved
 
 ## P0 — Must resolve before enabling live payments
 
-- [x] Approve the initial Nigeria launch price: NGN 200. The catalogue now uses this amount; verify the displayed amount and currency in the controlled production smoke test.
-- [ ] Confirm which countries/currencies are actually supported at launch. Do not advertise global payment availability based only on a global brand ambition.
+- [x] Approve the initial launch market: Nigeria-first. Initial customer-facing pricing and checkout currency are NGN; do not advertise international payment availability at launch.
+- [x] Approve the initial public price for The Unfiltered You: NGN 200. The catalogue uses this amount; verify the displayed amount and currency in the controlled production smoke test.
+- [ ] Confirm Flutterwave's current production eligibility, supported customer/payment methods and settlement arrangements for the Nigerian launch. Do not imply payment methods are available until verified in the production account.
 - [ ] Approve the refund/cancellation policy, including what happens when payment succeeds but report generation is delayed or repeatedly fails.
 - [ ] Provide the operating/business name and a monitored customer-support contact. Publish the contact method in the appropriate customer-facing policies.
-- [ ] Review and approve the Terms of Service and Privacy Policy for the actual operator, audience, jurisdictions, providers, retention, and customer rights. The current privacy page is an implementation draft and does not identify a controller/contact address.
+- [ ] Review and approve the Terms of Service and Privacy Policy for the actual operator, audience, providers, retention, and customer rights. The current privacy page is an implementation draft and does not identify a controller/contact address.
 - [ ] Configure the production domain and NEXT_PUBLIC_APP_URL to the exact HTTPS origin.
 - [ ] Configure production Supabase, Groq and Flutterwave credentials in Vercel. Keep all secrets server-side; never put service-role, Groq or Flutterwave secret keys in NEXT_PUBLIC_* variables.
 - [ ] Configure the Flutterwave production webhook URL and secret hash, then verify webhook delivery and server-side transaction verification using the production account's supported process.
@@ -41,12 +42,14 @@ The Unfiltered You is functionally implemented through anonymous sessions, saved
 - [ ] Track payment conversion, report-generation failure rate, provider fees, AI cost per completed paid report, refund rate and share rate.
 - [ ] Set alert thresholds and a daily reconciliation routine before increasing traffic.
 - [ ] Review the first real customer support cases and funnel data before changing price or building another experience.
+- [ ] Reassess international expansion only after Nigerian payment conversion, provider reliability, fees and support load are understood.
 
 ## Current implementation facts
 
 - First experience: The Unfiltered You; 12 questions and a non-clinical self-reflection snapshot.
+- Initial launch market: Nigeria-first; NGN checkout/pricing. International availability is not promised at launch.
 - Payment provider: Flutterwave hosted checkout; current tested integration is sandbox.
-- Approved initial public price: NGN 200 (NGN). This is the launch price decision; revisit only using real conversion, provider-fee and AI-cost data.
+- Approved initial public price: NGN 200. Revisit only using real conversion, provider-fee and AI-cost data.
 - Anonymous sessions; no customer account required.
 - Free snapshot and paid report data retention/deletion are documented in the privacy page and architecture handoff.
 - The report is generated only after server-side payment verification and is persisted for recovery.
@@ -56,6 +59,6 @@ The Unfiltered You is functionally implemented through anonymous sessions, saved
 
 Engineering can prepare the deployment and test process, but must not invent these business choices:
 
-1. Supported payment currencies/countries and whether the first launch is Nigeria-only.
-2. Legal/operator name and customer-support contact.
-3. Refund/cancellation policy and report-failure remedy.
+1. Legal/operator name and customer-support contact.
+2. Refund/cancellation policy and report-failure remedy.
+3. Confirmation of Flutterwave production eligibility, available payment methods and settlement details for the Nigerian launch.

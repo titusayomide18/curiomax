@@ -66,93 +66,74 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - `47cdef1`, `4e057f9`, `d22aa09` — validate client IP headers and bind payment callback updates to session ownership.
 - `6afd5ff`, `15c0e52` — preserve report retry headroom and surface rate-limit errors in the UI.
 - `35c7d08`, `21718b8` — reduce server logs to non-sensitive status information.
-- `6afd5ff`, `15c0e52` — preserve report retry headroom and surface rate-limit errors in the UI.
 - `675921b`, `6756550`, `9482712`, `d3dee42` — update limits, architecture and handoff documentation.
 
 **Historical next-step list:** superseded by the completed Milestones 3G–3J and the current launch-readiness checklist in docs/LAUNCH-READINESS.md.
 
+## Milestone 3H — Paid-entitlement recovery and SQL regression coverage: LIVE SANDBOX RECOVERY VERIFIED
 
-
-**Milestone 3H — Paid-entitlement recovery and SQL regression coverage: LIVE SANDBOX RECOVERY VERIFIED.**
-
-- [x] Investigated a sandbox payment marked `paid` that had no corresponding `paid_reports` entitlement; confirmed the provider transaction ID was recorded.
-- [x] Identified the database failure: `ON CONFLICT (session_id)` was ambiguous because `session_id` is also an output variable in the PL/pgSQL function's `RETURNS TABLE` declaration.
-- [x] Applied the Supabase function fix using the explicit `paid_reports_session_id_key` constraint. The verified paid attempt then created its missing entitlement with status `pending`; no second payment was required.
-- [x] Triggered report generation from the original browser session and confirmed HTTP 200.
-- [x] Re-read the report endpoint from that session and confirmed HTTP 200.
-- [x] Updated `supabase/schema.sql` and added a reproducible migration plus a manual SQL regression script that checks entitlement creation and idempotency.
-- [x] User pulled the repository changes and confirmed typecheck, lint and production build passed.
-
-**Regression-test scope:** `supabase/tests/ensure_paid_report_entitlement.sql` creates isolated fixture rows inside a transaction, calls the entitlement RPC twice for the same verified payment, asserts both calls return the same entitlement and asserts exactly one entitlement exists. It rolls back all fixture data. Run against a non-production project or during a controlled maintenance window.
+- [x] Fixed ambiguous `ON CONFLICT (session_id)` using the explicit `paid_reports_session_id_key` constraint.
+- [x] Recovered the verified paid attempt's missing entitlement; report generation and retrieval both returned HTTP 200 without a second payment.
+- [x] Updated schema source and added a reproducible migration and SQL regression script.
+- [x] User confirmed typecheck, lint and production build passed.
 
 ## Milestone 3G — Checkout retry and duplicate-purchase safeguards: IMPLEMENTED; LOCAL CHECKS PASSED
 
-- [x] Checkout initiation now refuses to create a new attempt when the anonymous session already has a paid report or paid payment attempt.
-- [x] Ambiguous Flutterwave create-link failures/timeouts no longer mark the attempt failed. The original pending attempt and reference are retained.
-- [x] A retry with an unresolved pending attempt first checks the same transaction reference with Flutterwave. A replacement reference is not created while provider status remains unknown or pending.
-- [x] A verified successful reconciliation stops checkout retry and directs the customer back to the existing report.
-- [x] Confirmed failed/cancelled attempts with a stored hosted link have that link disabled through Flutterwave before the attempt is marked closed and a replacement checkout can be created.
-- [x] Hosted checkout sessions now have a 30-minute provider-side duration and a maximum of three failed payment retries.
-- [x] Architecture documentation records the new payment safety behaviour and the manual-reconciliation limitation for unresolved provider states.
-- [x] Checkout failure logging contains no payment-attempt identifier or provider response body.
-- [x] Signed non-success webhook events are acknowledged without entering the paid-entitlement path.
-- [x] Implementation commits: `06c24d2`, `81279fa`, `c0b9539`, `dc9bb87`, `0495553`, `59dbb8f`, `dfdde46`, `3060e34`, `6e8270c`; documentation commits: `43b31c6`, `80c8180`, `5f27c83`, `759c439`.
-- [x] User pulled the changes and confirmed typecheck, lint and production build passed.
-- [ ] If needed before production, run a focused sandbox regression of paid-session checkout blocking and unresolved/failed checkout reconciliation. Do not create extra paid transactions solely for this test.
-- [ ] Do not create extra paid transactions solely to test duplicate-payment scenarios.
+- [x] Prevents a new checkout when the anonymous session already has a paid report or paid payment attempt.
+- [x] Ambiguous Flutterwave create-link failures/timeouts retain the original pending attempt and reference.
+- [x] Retries reconcile the same transaction reference; no replacement checkout is created while provider status is unknown or pending.
+- [x] Explicit failed/cancelled attempts have their hosted link disabled before closure and replacement.
+- [x] Hosted checkout sessions use a 30-minute provider-side duration and a maximum of three failed payment retries.
+- [x] Signed non-success webhook events do not enter the paid-entitlement path.
+- [x] User confirmed local typecheck, lint and production build passed.
 
-**Important operational limitation:** if Flutterwave accepted a checkout-link request but the response was lost and the transaction lookup remains inconclusive, the attempt intentionally stays pending. This prevents an unsafe second charge but may require manual provider-dashboard reconciliation. Do not manually change that attempt to failed until its provider state and hosted link are confirmed closed.
-
+**Operational limitation:** an inconclusive provider lookup intentionally leaves an attempt pending and may require manual provider-dashboard reconciliation. Do not mark it failed until provider state and hosted-link closure are confirmed.
 
 ## Working directory
 
 `C:\Users\ayomi\Documents\Code Projects\curioMax\curiomax`
 
+## Milestone 3I — Privacy retention and customer data deletion
 
-## Milestone 3I — privacy retention and customer data deletion
-- Added the `/privacy` policy page and visible retention notice on The Unfiltered You.
-- Added a session-cookie-authenticated DELETE endpoint and **Delete my data** controls. A service-role-only, security-invoker RPC atomically removes assessment answers, free snapshot and paid report, clears the anonymous cookie, and scrubs customer email/checkout URL from retained paid transaction records.
-- Payment-integrity guard: before deletion, pending Flutterwave attempts are verified; active checkout links are disabled and checked again. If provider state remains pending or ambiguous, deletion is safely deferred rather than risking an orphaned charge.
-- Updated the payment-attempt session foreign key to `ON DELETE SET NULL`, preserving verified transaction evidence after assessment deletion.
-- Preserved paid report access for the full 30-day post-payment window: unpaid sessions still expire after 24 hours, while a returning verified purchaser can renew access based on the paid transaction timestamp.
-- Enabled Supabase Cron with daily jobs: scrub paid email/checkout metadata after 30 days, remove stale non-paid attempts after 37 days, and delete unpaid expired sessions after 7 days or paid session data after 30 days from verified payment.
-- Verified the three scheduled jobs are present in `cron.job`, and confirmed the payment-attempt session foreign key is nullable with `ON DELETE SET NULL`.
-- Supabase transaction regression test passed: assessment responses and paid reports cascade away while verified transaction evidence survives with session/email/checkout metadata removed. The three scheduled jobs and `ON DELETE SET NULL` relationship were also verified. A follow-up migration aligns paid-session cleanup with the exact 30-day post-payment window. User confirmed local typecheck, lint, production build and the disposable unpaid-session deletion flow.
+- Added the `/privacy` policy page and visible retention notice.
+- Added a session-cookie-authenticated DELETE endpoint and **Delete my data** controls. A service-role-only RPC atomically removes assessment answers, free snapshot and paid report, clears the anonymous cookie, and scrubs customer email/checkout URL from retained paid transaction records.
+- Before deletion, pending Flutterwave attempts are verified; active checkout links are disabled and checked again. Ambiguous provider states safely defer deletion.
+- Verified payment evidence survives assessment deletion with session/email/checkout metadata scrubbed.
+- Paid report access is preserved for 30 days after payment; unpaid sessions expire after 24 hours and are deleted after the retention window.
+- Supabase Cron daily jobs handle cleanup and metadata scrubbing.
+- [x] User completed a disposable unpaid-session browser test and confirmed data deletion.
+- [x] User confirmed the branded accessible confirmation dialog and local typecheck, lint and production build.
 
-- [x] User completed a disposable unpaid-session browser test and confirmed the data deletion action.
-- [x] Replaced the browser-native confirmation prompt with a branded, accessible curioMax dialog. The dialog clearly distinguishes keeping data from permanent deletion and explains the limited payment-record retention.
-- [x] User confirmed the custom dialog flow and local typecheck, lint and production build succeeded.
+## Milestone 3J — Spoiler-safe sharing (IMPLEMENTED; USER-VERIFIED)
 
-
-
-## Milestone 3J — spoiler-safe sharing (IMPLEMENTED; USER-VERIFIED)
-
-- Added a branded 1200×630 Open Graph share-card image for The Unfiltered You.
-- The card is deliberately generic: it promotes the experience without exposing the user's archetype, answers, dimension scores, email or report.
-- Added Share experience and Download card actions to the completed free snapshot.
-- On browsers that support file sharing, the share action attaches the PNG to the native share sheet with a short curiosity-led message and the public experience URL.
-- On browsers without file sharing, it shares the link where possible; on browsers without the Web Share API, it copies the link and downloads the card.
-- No answer data or session identifier is placed in the share URL or image.
-- [x] User confirmed implementation checks and browser testing are complete, including the share experience.
-
+- [x] Added a branded 1200×630 Open Graph share-card image.
+- [x] Share card is generic and does not expose archetype, answers, scores, email or report.
+- [x] Added Share experience and Download card actions to the completed free snapshot.
+- [x] Uses native file sharing when supported; falls back to link sharing or copy-and-download.
+- [x] User confirmed implementation checks and browser testing, including sharing.
 
 ## Milestone 3K — Launch-readiness audit (DOCUMENTED; BUSINESS/PRODUCTION GATES OPEN)
 
-- [x] Reviewed the repository environment template, catalogue, homepage, metadata, privacy page, checkout initiation and Flutterwave verification path.
-- [x] Corrected README stack descriptions that still called implemented Supabase, Groq and Flutterwave integrations planned.
-- [x] Added docs/LAUNCH-READINESS.md to distinguish engineering work from commercial/legal/production decisions.
-- [x] Recorded the user's approved initial public price of NGN 200 and updated the live product catalogue.
-- [x] Identified missing customer-facing operator/support contact and unapproved refund/cancellation terms as live-payment blockers.
-- [ ] Owner to decide supported markets/currencies, operator identity/contact and refund policy.
-- [ ] Configure and verify Vercel production environment and Flutterwave production webhook only after those decisions are approved.
-- [ ] Complete final production-domain metadata, mobile/desktop QA and controlled live-payment smoke test.
-
-**Release rule:** do not enable live payments or publicly promote checkout until all P0 items in docs/LAUNCH-READINESS.md are resolved.
-
+- [x] Reviewed repository environment template, catalogue, homepage, metadata, privacy page, checkout initiation and Flutterwave verification.
+- [x] Corrected README stack descriptions and added docs/LAUNCH-READINESS.md.
+- [x] Recorded the approved NGN 200 initial public price and updated the product catalogue.
+- [x] Identified operator/support contact and refund/cancellation terms as live-payment blockers.
+- [x] User approved Nigeria-first as the initial launch market on 2026-12-23.
+- [ ] Confirm Flutterwave production eligibility, payment methods and settlement details for Nigeria.
+- [ ] Resolve legal/operator identity, support contact and refund policy.
+- [ ] Configure Vercel production environment and Flutterwave production webhook after the remaining decisions are approved.
+- [ ] Complete production-domain metadata, mobile/desktop QA and controlled live-payment smoke test.
 
 ## Milestone 3L — Initial price decision (APPROVED; CATALOGUE UPDATED)
 
 - [x] User approved NGN 200 as the initial public price for The Unfiltered You.
-- [x] Updated `products/catalog.ts`; checkout amount is sourced from the product catalogue, so the server-side checkout amount follows the approved price.
-- [x] Updated the launch-readiness checklist and removed price from the outstanding owner decisions.
-- [ ] Verify NGN 200 is displayed consistently in the customer UI and in a controlled production payment smoke test before public promotion.
+- [x] `products/catalog.ts` uses the approved price; the customer checkout button and server-side Flutterwave amount both derive from the catalogue.
+- [x] Launch-readiness checklist records the approved price and removes it from outstanding owner decisions.
+- [ ] Verify the amount/currency in a controlled production payment smoke test before public promotion.
+
+## Milestone 3M — Initial launch market (APPROVED; DOCUMENTED)
+
+- [x] User approved a Nigeria-first initial launch on 2026-12-23.
+- [x] Initial pricing and checkout currency remain NGN; the product must not claim international payment availability at launch.
+- [x] Launch-readiness checklist records Nigeria-first and adds production-provider eligibility, payment-method and settlement verification as a P0 gate.
+- [ ] Reassess international expansion only after Nigerian payment conversion, provider reliability, fees and support load are understood.

@@ -256,7 +256,7 @@ export default function UnfilteredYou() {
 
             <div className="result-actions">
               <button className="assessment-back" onClick={restart}><RotateCcw size={15} /> Retake experience</button>
-              <button className="assessment-back" type="button" onClick={deleteMyData} disabled={deleting}>{deleting ? "Deleting..." : "Delete my data"}</button>
+              <button className="assessment-back" type="button" onClick={() => setShowDeleteConfirm(true)} disabled={deleting}>{deleting ? "Deleting..." : "Delete my data"}</button>
               <Link href="/" className="assessment-primary">Explore curioMax <ArrowRight size={16} /></Link>
             </div>
           </section>

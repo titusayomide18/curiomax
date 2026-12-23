@@ -168,14 +168,20 @@ export async function verifyFlutterwavePaymentByReference(reference: string, exp
   }
 
   if (result.status !== "successful") {
-    await db(
-      `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&status=eq.pending`,
-      {
-        method: "PATCH",
-        body: JSON.stringify({ status: "failed", updated_at: new Date().toISOString() })
-      }
-    );
-    return { status: "failed" as const };
+    if (result.status === "cancelled" || result.status === "failed") {
+      await db(
+        `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&status=eq.pending`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({
+            status: result.status === "cancelled" ? "cancelled" : "failed",
+            updated_at: new Date().toISOString()
+          })
+        }
+      );
+      return { status: result.status as "cancelled" | "failed" };
+    }
+    return { status: "pending" as const };
   }
 
   await verifyAndRecordFlutterwavePayment(reference, String(result.id), expectedSessionId);
@@ -189,7 +195,11 @@ export async function verifyAndRecordFlutterwavePayment(reference: string, trans
   const attempt = rows[0];
   if (!attempt) throw new Error("Payment reference not found.");
   if (expectedSessionId && attempt.session_id !== expectedSessionId) throw new Error("Payment does not belong to this session.");
-  if (attempt.status === "paid") return attempt;
+
+  if (attempt.status === "paid") {
+    await ensurePaidReportEntitlement(attempt.id);
+    return attempt;
+  }
 
   const transaction = await flutterwave<{
     id: number;
@@ -200,6 +210,7 @@ export async function verifyAndRecordFlutterwavePayment(reference: string, trans
   }>(`/transactions/${encodeURIComponent(transactionId)}/verify`);
 
   if (
+    String(transaction.id) !== String(transactionId) ||
     transaction.tx_ref !== attempt.provider_reference ||
     transaction.status !== "successful" ||
     transaction.currency !== attempt.currency ||
@@ -209,7 +220,7 @@ export async function verifyAndRecordFlutterwavePayment(reference: string, trans
   }
 
   const updated = await db<PaymentAttempt[]>(
-    `payment_attempts?id=eq.${attempt.id}&status=eq.pending`,
+    `payment_attempts?id=eq.${attempt.id}&status=in.(pending,failed,cancelled,expired)`,
     {
       method: "PATCH",
       headers: { Prefer: "return=representation" },
@@ -221,19 +232,29 @@ export async function verifyAndRecordFlutterwavePayment(reference: string, trans
       })
     }
   );
-  if (updated[0]) {
-    await db("paid_reports?on_conflict=session_id", {
-      method: "POST",
-      headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
-      body: JSON.stringify({
-        session_id: attempt.session_id,
-        payment_attempt_id: attempt.id,
-        product_slug: PRODUCT_SLUG,
-        status: "pending"
-      })
-    });
+
+  const confirmed = updated[0] ?? (await db<PaymentAttempt[]>(
+    `payment_attempts?id=eq.${attempt.id}&status=eq.paid&select=*&limit=1`
+  ))[0];
+
+  if (!confirmed || confirmed.status !== "paid") {
+    throw new Error("The verified payment could not be recorded.");
   }
-  return updated[0] ?? attempt;
+
+  await ensurePaidReportEntitlement(attempt.id);
+  return confirmed;
+}
+
+async function ensurePaidReportEntitlement(paymentAttemptId: string) {
+  const rows = await db<Array<{ id: string; session_id: string; payment_attempt_id: string; status: string }>>(
+    "rpc/ensure_paid_report_entitlement",
+    {
+      method: "POST",
+      body: JSON.stringify({ p_payment_attempt_id: paymentAttemptId })
+    }
+  );
+  if (!rows[0]) throw new Error("Paid report entitlement could not be confirmed.");
+  return rows[0];
 }
 
 export async function readPaidReport(sessionId: string) {
@@ -244,29 +265,47 @@ export async function readPaidReport(sessionId: string) {
 }
 
 export async function claimReportGeneration(reportId: string) {
-  const rows = await db<ReportRow[]>(
-    `paid_reports?id=eq.${reportId}&status=in.(pending,failed)&select=id,status,payment_attempt_id`,
+  const staleBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+  const rows = await db<Array<ReportRow & { generation_attempts: number }>>(
+    "rpc/claim_paid_report_generation",
     {
-      method: "PATCH",
-      headers: { Prefer: "return=representation" },
-      body: JSON.stringify({ status: "generating", generation_attempts: 1, updated_at: new Date().toISOString(), last_error_code: null })
+      method: "POST",
+      body: JSON.stringify({ p_report_id: reportId, p_stale_before: staleBefore })
     }
   );
   return rows[0] ?? null;
 }
 
-export async function finishPaidReport(reportId: string, content: unknown) {
-  await db(`paid_reports?id=eq.${reportId}&status=eq.generating`, {
-    method: "PATCH",
-    body: JSON.stringify({ status: "completed", content, completed_at: new Date().toISOString(), updated_at: new Date().toISOString(), last_error_code: null })
-  });
+export async function finishPaidReport(reportId: string, generationAttempt: number, content: unknown) {
+  const rows = await db<Array<{ id: string }>>(
+    `paid_reports?id=eq.${reportId}&status=eq.generating&generation_attempts=eq.${generationAttempt}&select=id`,
+    {
+      method: "PATCH",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({
+        status: "completed",
+        content,
+        completed_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        last_error_code: null
+      })
+    }
+  );
+  if (!rows[0]) throw new Error("This report-generation attempt is no longer current.");
 }
 
-export async function failPaidReport(reportId: string) {
-  await db(`paid_reports?id=eq.${reportId}&status=eq.generating`, {
-    method: "PATCH",
-    body: JSON.stringify({ status: "failed", last_error_code: "generation_failed", updated_at: new Date().toISOString() })
-  });
+export async function failPaidReport(reportId: string, generationAttempt: number) {
+  await db(
+    `paid_reports?id=eq.${reportId}&status=eq.generating&generation_attempts=eq.${generationAttempt}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({
+        status: "failed",
+        last_error_code: "generation_failed",
+        updated_at: new Date().toISOString()
+      })
+    }
+  );
 }
 
 export async function getPaidReportAnswers(sessionId: string) {

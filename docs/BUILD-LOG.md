@@ -63,7 +63,8 @@ This is the durable project handoff. Update it at the end of every coding sessio
 - `47cdef1`, `4e057f9`, `d22aa09` — validate client IP headers and bind payment callback updates to session ownership.
 - `6afd5ff`, `15c0e52` — preserve report retry headroom and surface rate-limit errors in the UI.
 - `35c7d08`, `21718b8` — reduce server logs to non-sensitive status information.
-- `21684c9`, `280e150`, `3005bfe` — document architecture and handoff updates.
+- `6afd5ff`, `15c0e52` — preserve report retry headroom and surface rate-limit errors in the UI.
+- `675921b`, `6756550`, `9482712`, `d3dee42` — update limits, architecture and handoff documentation.
 
 **Next after Milestone 3F verification**
 

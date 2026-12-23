@@ -156,6 +156,32 @@ export function verifyFlutterwaveWebhookHash(received: string | null) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+export async function verifyFlutterwavePaymentByReference(reference: string, expectedSessionId?: string) {
+  const result = await flutterwave<{
+    id: number;
+    tx_ref: string;
+    status: string;
+  }>(`/transactions/verify_by_reference?tx_ref=${encodeURIComponent(reference)}`);
+
+  if (result.tx_ref !== reference) {
+    throw new Error("The payment reference did not match.");
+  }
+
+  if (result.status !== "successful") {
+    await db(
+      `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&status=eq.pending`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ status: "failed", updated_at: new Date().toISOString() })
+      }
+    );
+    return { status: "failed" as const };
+  }
+
+  await verifyAndRecordFlutterwavePayment(reference, String(result.id), expectedSessionId);
+  return { status: "verified" as const };
+}
+
 export async function verifyAndRecordFlutterwavePayment(reference: string, transactionId: string, expectedSessionId?: string) {
   const rows = await db<PaymentAttempt[]>(
     `payment_attempts?provider_reference=eq.${encodeURIComponent(reference)}&select=*&limit=1`
